@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#4ECDC4"/>
+  <title>خطاط الصغار — تعلّم الخط العربي بمرح!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #FF6B6B; /* Coral Red */
+      --secondary: #4ECDC4; /* Turquoise */
+      --accent: #FFE66D; /* Sunny Yellow */
+      --purple: #A29BFE; /* Soft Purple */
+      --bg: #F7FFF7; /* Minty White */
+      --bg-panel: #FFFFFF;
+      --text: #2D3436;
+      --text-light: #636E72;
+      --border: #DFE6E9;
+      --shadow: 0 4px 15px rgba(78, 205, 196, 0.2);
+      --shadow-md: 0 8px 25px rgba(255, 107, 107, 0.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-body: 'Tajawal', sans-serif;
+      --font-display: 'Amiri', serif;
+      /* Theme Variables */
+      --theme-bg: #F7FFF7;
+      --theme-pattern: radial-gradient(var(--secondary) 1px, transparent 1px), radial-gradient(var(--primary) 1px, transparent 1px);
+    }
+    
+    /* Themes */
+    body.theme-chalkboard {
+      --theme-bg: #2D3436;
+      --theme-pattern: none;
+      --bg-panel: #353B48;
+      --text: #DFE6E9;
+      --text-light: #B2BEC3;
+      --border: #636E72;
+    }
+    body.theme-chalkboard .canvas-inner { background: #2D3436 !important; }
+    body.theme-chalkboard .canvas-inner canvas { filter: contrast(1.2) brightness(1.1); }
+    
+    body.theme-space {
+      --theme-bg: #0c0c1d;
+      --theme-pattern: radial-gradient(white 1px, transparent 1px);
+      --bg-panel: #1a1a2e;
+      --text: #e0e0ff;
+      --text-light: #a0a0c0;
+      --border: #303050;
+    }
+    body.theme-space .canvas-inner { background: #0c0c1d !important; }
+
+    /* Left-Handed Mode Overrides */
+    body.left-handed { direction: ltr; }
+    body.left-handed .app { direction: rtl; } /* Keep app layout RTL */
+    body.left-handed .sidebar-left { border-left: 3px solid var(--border); border-right: none; border-radius: 0 var(--radius) var(--radius) 0; }
+    body.left-handed .sidebar-right { border-right: 3px solid var(--border); border-left: none; border-radius: var(--radius) 0 0 var(--radius); }
+    body.left-handed .collapse-tab { transform: scaleX(-1); }
+    body.left-handed .opt-btn { text-align: left; }
+    body.left-handed .landing-content { direction: ltr; text-align: left; }
+    body.left-handed .landing-institution { flex-direction: row-reverse; }
+    body.left-handed .institution-name { text-align: left; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--secondary) 1px, transparent 1px), radial-gradient(var(--primary) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      color: var(--text);
+      direction: rtl;
+      font-size: 15px;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+    }
+    button { font-family: var(--font-body); cursor: pointer; border: none; background: none; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    button:hover { transform: scale(1.08) translateY(-2px); }
+    button:active { transform: scale(0.95); }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    
+    .app { display: flex; flex-direction: column; height: 100vh; }
+    .topbar { 
+      display: flex; align-items: center; gap: 12px; padding: 0 20px; height: 60px; 
+      background: var(--bg-panel); border-bottom: 3px solid var(--accent); 
+      flex-shrink: 0; z-index: 10; box-shadow: var(--shadow);
+    }
+    .topbar-logo { font-family: var(--font-display); font-size: 26px; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; }
+    .topbar-logo span { color: var(--secondary); }
+    .topbar-subtitle { font-size: 13px; color: var(--text-light); font-weight: 600; margin-right: 4px; }
+    .topbar-spacer { flex: 1; }
+    
+    .body-row { display: flex; flex: 1; overflow: hidden; }
+    .sidebar { display: flex; flex-shrink: 0; background: var(--bg-panel); border-left: 3px solid var(--border); transition: all .3s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 5; border-radius: 0 var(--radius) var(--radius) 0; overflow: hidden; }
+    .sidebar-left { border-left: none; border-right: 3px solid var(--border); border-radius: var(--radius) 0 0 var(--radius); }
+    .sidebar.collapsed .sidebar-options { width: 0; padding: 0; overflow: hidden; }
+    .sidebar.collapsed .collapse-tab span { transform: rotate(180deg); }
+    .sidebar-options { width: 200px; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; transition: width .3s ease, padding .3s ease; }
+    .sidebar-options::-webkit-scrollbar { width: 6px; }
+    .sidebar-options::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    
+    .collapse-tab { width: 28px; display: flex; align-items: center; justify-content: center; background: var(--accent); border-left: 3px solid var(--border); cursor: pointer; transition: background .15s; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .collapse-tab:hover { background: #ffd93d; }
+    .collapse-tab span { font-size: 14px; font-weight: bold; color: var(--text); transition: transform .3s; }
+    .sidebar-left .collapse-tab { border-left: none; border-right: 3px solid var(--border); border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+    
+    .opt-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg); border: 2px solid var(--border); font-size: 13px; font-weight: 700; color: var(--text); transition: all .2s; text-align: right; }
+    .opt-btn:hover { background: #E3FDFD; border-color: var(--secondary); color: var(--secondary); }
+    .opt-btn.active { background: var(--secondary); border-color: var(--secondary); color: #fff; box-shadow: 0 4px 10px rgba(78, 205, 196, 0.3); }
+    .opt-btn .opt-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .opt-btn .opt-label { flex: 1; }
+    
+    .sub-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; background: var(--bg); border-radius: var(--radius-sm); margin-top: 4px; border: 2px dashed var(--border); }
+    .sub-options.hidden { display: none; }
+    .sub-opt-btn { aspect-ratio: 1; border-radius: 8px; border: 2px solid var(--border); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; transition: all .2s; color: var(--text); }
+    .sub-opt-btn:hover { border-color: var(--primary); transform: scale(1.1); }
+    .sub-opt-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 3px 8px rgba(255, 107, 107, 0.3); }
+    
+    .sub-opt-color { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; transition: transform .2s; }
+    .sub-opt-color:hover { transform: scale(1.2); }
+    .sub-opt-color.active { border-color: var(--text); transform: scale(1.15); box-shadow: 0 0 0 2px var(--accent); }
+    
+    .canvas-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; background: transparent; }
+    .canvas-scroll { 
+      flex: 1; overflow: auto; position: relative; 
+      touch-action: pan-x pan-y; 
+      border-radius: var(--radius);
+      margin: 10px;
+      box-shadow: var(--shadow-md);
+      border: 4px solid #fff;
+    }
+    .canvas-scroll::-webkit-scrollbar { height: 10px; width: 10px; }
+    .canvas-scroll::-webkit-scrollbar-track { background: var(--bg); border-radius: 5px; }
+    .canvas-scroll::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 5px; border: 2px solid #fff; }
+    .canvas-inner { position: relative; width: 4000px; height: 100%; min-height: 600px; transition: transform .15s ease; background: #fff; border-radius: 4px; }
+    .canvas-inner canvas { position: absolute; top: 0; left: 0; border-radius: 4px; }
+    
+    .bottom-bar { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--bg-panel); border-top: 3px solid var(--accent); flex-shrink: 0; box-shadow: 0 -4px 15px rgba(0,0,0,0.05); }
+    .slider-with-text { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .slider-with-text input[type=range] { -webkit-appearance: none; width: 110px; height: 8px; background: var(--border); border-radius: 4px; outline: none; }
+    .slider-with-text input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--primary); cursor: pointer; border: 3px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    .slider-text { font-size: 11px; color: var(--text-light); font-weight: 700; white-space: nowrap; }
+    
+    .ctrl-group { display: flex; align-items: center; gap: 8px; }
+    .ctrl-btn { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--border); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text); transition: all .2s; box-shadow: 0 3px 0 var(--border); }
+    .ctrl-btn:hover { background: var(--bg); transform: translateY(-2px); box-shadow: 0 5px 0 var(--border); }
+    .ctrl-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+    .ctrl-btn:disabled { opacity: .4; cursor: default; transform: none; box-shadow: none; }
+    .ctrl-btn.danger { color: var(--primary); border-color: #ffcccc; background: #fff5f5; }
+    .ctrl-btn.danger:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    
+    .ctrl-btn-text { 
+      width: auto; padding: 0 16px; height: 44px; border-radius: 12px; 
+      border: 2px solid var(--border); background: #fff; 
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 14px; font-weight: 700; color: var(--text); 
+      transition: all .2s; box-shadow: 0 3px 0 var(--border); 
+    }
+    .ctrl-btn-text:hover { background: var(--bg); transform: translateY(-2px); box-shadow: 0 5px 0 var(--border); }
+    .ctrl-btn-text:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+    .ctrl-btn-text.danger { color: var(--primary); border-color: #ffcccc; background: #fff5f5; }
+    .ctrl-btn-text.danger:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    
+    .rewrite-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 25px; border: none; background: linear-gradient(135deg, var(--secondary), #2AB7CA); color: #fff; font-size: 14px; font-weight: 800; transition: all .2s; box-shadow: 0 4px 0 #2AB7CA, 0 5px 10px rgba(78, 205, 196, 0.3); }
+    .rewrite-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #2AB7CA, 0 8px 15px rgba(78, 205, 196, 0.4); }
+    .rewrite-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #2AB7CA; }
+    .rewrite-btn.playing { background: linear-gradient(135deg, var(--primary), #FF8E8E); box-shadow: 0 4px 0 #FF8E8E, 0 5px 10px rgba(255, 107, 107, 0.3); }
+    
+    .bottom-divider { width: 2px; height: 32px; background: var(--border); border-radius: 1px; }
+    
+    .info-strip { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--accent); border-bottom: 3px solid #ffd93d; flex-shrink: 0; font-size: 14px; font-weight: 700; color: var(--text); }
+    .info-letter { font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--primary); background: #fff; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 50%; box-shadow: 0 3px 0 rgba(0,0,0,0.1); }
+    .info-name { color: var(--text); }
+    .info-tip { font-size: 12px; color: var(--text-light); margin-right: auto; font-weight: 600; }
+    .badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; border: 2px solid #fff; }
+    .badge-gold { background: var(--accent); color: #856404; }
+    .badge-teal { background: var(--secondary); color: #fff; }
+    
+    .page-indicator { display: flex; align-items: center; gap: 6px; padding: 6px 14px; background: #fff; border-radius: 25px; font-size: 12px; color: var(--text-light); border: 2px solid var(--border); font-weight: 700; }
+    .page-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--border); cursor: pointer; transition: all .2s; border: 2px solid #fff; }
+    .page-dot.active { background: var(--primary); transform: scale(1.3); box-shadow: 0 2px 5px rgba(255, 107, 107, 0.4); }
+    .page-dot:hover { background: var(--secondary); }
+    
+    .pen-cursor { position: fixed; pointer-events: none; z-index: 9999; width: 64px; height: 64px; transform-origin: 10px 58px; transition: opacity 0.1s; opacity: 0; will-change: transform; }
+    .pen-cursor.visible { opacity: 1; }
+    .pen-cursor svg { width: 100%; height: 100%; filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.2)); }
+    
+    .modal-overlay { position: fixed; inset: 0; background: rgba(45, 52, 54, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal { background: #fff; border-radius: 24px; padding: 30px; max-width: 400px; width: 90%; border: 4px solid var(--accent); box-shadow: var(--shadow-md); transform: translateY(20px) scale(0.9); transition: all .3s cubic-bezier(0.34, 1.56, 0.64, 1); text-align: center; }
+    .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+    .modal h2 { font-family: var(--font-display); font-size: 24px; margin-bottom: 16px; color: var(--primary); }
+    .modal p { font-size: 14px; color: var(--text-light); line-height: 1.8; margin-bottom: 20px; text-align: right; }
+    .modal-close { padding: 10px 30px; border-radius: 25px; border: none; background: var(--primary); color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 4px 0 #d63031; transition: all 0.2s; }
+    .modal-close:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #d63031; }
+    .modal-close:active { transform: translateY(2px); box-shadow: 0 2px 0 #d63031; }
+    
+    .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(30px); background: var(--text); color: #fff; padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: all .4s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 200; box-shadow: 0 8px 20px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 8px; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* New Features CSS */
+    .star-counter { 
+      display: flex; align-items: center; gap: 6px; padding: 6px 14px; 
+      background: linear-gradient(135deg, #FFE66D, #FFD93D); 
+      border-radius: 20px; font-size: 14px; font-weight: 800; color: #856404;
+      box-shadow: 0 3px 10px rgba(255, 230, 109, 0.4); border: 2px solid #fff;
+      animation: pulseStar 2s infinite;
+    }
+    @keyframes pulseStar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    
+    .feature-btn { background: linear-gradient(135deg, var(--purple), #8C7AE6); color: #fff; border: none; }
+    .feature-btn:hover { background: linear-gradient(135deg, #8C7AE6, var(--purple)); }
+
+    .teacher-input {
+      width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 12px;
+      font-family: var(--font-display); font-size: 24px; text-align: center; direction: rtl;
+      margin: 15px 0; background: var(--bg); color: var(--text);
+    }
+    .teacher-input:focus { outline: none; border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.2); }
+
+    .assessment-stars { display: flex; justify-content: center; gap: 10px; margin: 20px 0; direction: ltr; }
+    .assessment-star { font-size: 40px; cursor: pointer; transition: transform 0.2s; filter: grayscale(100%); }
+    .assessment-star.active { filter: grayscale(0%); transform: scale(1.2); animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1.2); } }
+
+    .rules-content {
+      max-height: 60vh;
+      overflow-y: auto;
+      padding: 10px;
+      text-align: right;
+    }
+    .rules-content::-webkit-scrollbar { width: 6px; }
+    .rules-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .rule-card {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      margin-bottom: 15px;
+      transition: transform 0.2s;
+    }
+    .rule-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--secondary);
+    }
+    .rule-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rule-letters {
+      font-family: var(--font-display);
+      font-size: 26px;
+      color: var(--text);
+      background: var(--accent);
+      padding: 6px 12px;
+      border-radius: 8px;
+      display: inline-block;
+      margin: 8px 0;
+      letter-spacing: 3px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.05);
+    }
+    .rule-desc {
+      font-size: 13px;
+      color: var(--text-light);
+      line-height: 1.7;
+      margin-top: 8px;
+    }
+    .rule-examples {
+      font-size: 15px;
+      color: var(--secondary);
+      font-weight: 700;
+      margin-top: 10px;
+      background: #E3FDFD;
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .steps-list {
+      list-style: none;
+      padding: 0;
+      margin: 15px 0;
+    }
+    .steps-list li {
+      position: relative;
+      padding-right: 30px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .steps-list li::before {
+      content: '✨';
+      position: absolute;
+      right: 0;
+      top: 2px;
+    }
+    .reminder-box {
+      background: #F0FFF4;
+      border: 2px dashed var(--secondary);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      margin-top: 15px;
+    }
+    .reminder-box h3 {
+      color: #00B894;
+      font-size: 16px;
+      margin-bottom: 12px;
+      font-family: var(--font-display);
+    }
+    .reminder-box ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .reminder-box li {
+      font-size: 13px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .baseline-visual {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+      padding: 10px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .baseline-visual .line {
+      flex: 1;
+      height: 2px;
+      background: var(--primary);
+      position: relative;
+    }
+    .baseline-visual .letter-demo {
+      font-family: var(--font-display);
+      font-size: 32px;
+      color: var(--text);
+      position: relative;
+    }
+    .baseline-visual .letter-demo.below::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 12px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+    
+    .pen-icon-pen::before { content: "🖊️"; }
+    .pen-icon-pencil::before { content: "✏️"; }
+    .pen-icon-quill::before { content: "🪶"; }
+    .pen-icon-none::before { content: "⭕"; }
+
+    /* ═══════════════════════════════════════════════════════════════ */
+    /* شاشة الاستقبال الاحترافية */
+    /* ═══════════════════════════════════════════════════════════════ */
+    .landing-page {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at 10% 20%, rgba(78, 205, 196, 0.08) 0%, transparent 40%),
+                  radial-gradient(circle at 90% 80%, rgba(255, 107, 107, 0.08) 0%, transparent 40%),
+                  linear-gradient(160deg, #F7FFF7 0%, #F0F9FF 50%, #FFF5F7 100%);
+      z-index: 9999; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .landing-page.hidden { opacity: 0; transform: scale(1.05); pointer-events: none; }
+    
+    .landing-bg-shapes { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+    .shape { 
+      position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.4; 
+      animation: floatShape 25s infinite cubic-bezier(0.4, 0, 0.2, 1); 
+    }
+    .shape-1 { width: 500px; height: 500px; background: var(--secondary); top: -10%; left: -10%; animation-delay: 0s; }
+    .shape-2 { width: 600px; height: 600px; background: var(--primary); bottom: -15%; right: -10%; animation-delay: -8s; }
+    .shape-3 { width: 300px; height: 300px; background: var(--accent); top: 30%; right: 20%; animation-delay: -16s; }
+    @keyframes floatShape {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, -40px) scale(1.1); }
+    }
+
+    .landing-content {
+      position: relative; z-index: 10; 
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px; 
+      max-width: 950px; width: 92%;
+      padding: 50px; 
+      background: rgba(255, 255, 255, 0.75); 
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-radius: 40px; 
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 30px 80px rgba(78, 205, 196, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+      animation: slideUp 1s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: right; direction: rtl;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    .landing-text-col { display: flex; flex-direction: column; }
+
+    .landing-visual-col {
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .visual-card {
+      width: 100%; aspect-ratio: 1; max-width: 320px;
+      background: linear-gradient(135deg, rgba(78, 205, 196, 0.1), rgba(255, 107, 107, 0.05));
+      border-radius: 32px; border: 1px solid rgba(255, 255, 255, 0.8);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      box-shadow: 0 20px 40px rgba(78, 205, 196, 0.1);
+    }
+    .visual-letter {
+      position: absolute; font-family: var(--font-display); font-weight: 800;
+      opacity: 0.15; animation: elegantFloat 6s infinite ease-in-out;
+    }
+    .visual-letter.main { font-size: 140px; color: var(--primary); opacity: 0.12; z-index: 1; }
+    .visual-letter.f1 { font-size: 60px; color: var(--secondary); top: 15%; right: 15%; animation-delay: -1s; opacity: 0.2; }
+    .visual-letter.f2 { font-size: 50px; color: var(--accent); bottom: 20%; left: 15%; animation-delay: -3s; opacity: 0.2; }
+    .visual-letter.f3 { font-size: 40px; color: var(--purple); top: 20%; left: 20%; animation-delay: -5s; opacity: 0.15; }
+
+    .landing-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 20px; border-radius: 50px; width: fit-content;
+      background: rgba(78, 205, 196, 0.1); border: 1px solid rgba(78, 205, 196, 0.2);
+      color: var(--secondary); font-size: 14px; font-weight: 700; margin-bottom: 20px;
+      animation: fadeIn 1s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .landing-logo {
+      font-family: 'Aref Ruqaa', cursive; 
+      font-size: 72px; 
+      font-weight: 700;
+      margin-bottom: 20px; 
+      display: flex; 
+      justify-content: center; 
+      direction: rtl;
+      animation: fadeIn 1s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+    }
+    .logo-word {
+      display: inline-block;
+      animation: elegantFloat 4s infinite ease-in-out;
+    }
+    @keyframes elegantFloat { 
+      0%, 100% { transform: translateY(0); } 
+      50% { transform: translateY(-6px); } 
+    }
+
+    .landing-title { 
+      font-family: var(--font-display); font-size: 32px; font-weight: 700; color: var(--text); 
+      margin-bottom: 16px; line-height: 1.5; 
+      animation: fadeIn 1s 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .landing-subtitle { 
+      font-family: var(--font-body); font-size: 17px; color: var(--text-light); 
+      margin-bottom: 32px; line-height: 1.8; max-width: 100%;
+      animation: fadeIn 1s 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .landing-start-btn {
+      display: inline-flex; align-items: center; gap: 12px; padding: 16px 40px;
+      border-radius: 16px; border: none; width: fit-content;
+      background: linear-gradient(135deg, var(--secondary), #2AB7CA);
+      color: #fff; font-family: var(--font-body); font-size: 18px; font-weight: 700;
+      cursor: pointer; transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 10px 30px rgba(78, 205, 196, 0.3), 0 0 0 0 rgba(78, 205, 196, 0);
+      animation: fadeIn 1s 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .landing-start-btn:hover { 
+      transform: translateY(-3px); 
+      box-shadow: 0 15px 40px rgba(78, 205, 196, 0.4), 0 0 0 4px rgba(78, 205, 196, 0.1); 
+    }
+    .landing-start-btn:active { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3); }
+    .btn-icon { font-size: 22px; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .landing-start-btn:hover .btn-icon { transform: translateX(-4px); }
+
+    .landing-institution {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(0,0,0,0.06);
+      animation: fadeIn 1s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .institution-logo {
+      width: 56px; height: 56px; background: rgba(78, 205, 196, 0.1);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: var(--secondary); flex-shrink: 0; overflow: hidden;
+    }
+    .institution-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .institution-name {
+      text-align: right; display: flex; flex-direction: column; gap: 6px;
+    }
+    .institution-name span:first-child {
+      font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--text);
+    }
+    .institution-name .region {
+      font-family: var(--font-body); font-size: 12px; color: var(--primary); font-weight: 700;
+      background: rgba(255, 107, 107, 0.08); padding: 3px 12px; border-radius: 12px; width: fit-content;
+    }
+
+    .floating-letters { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+    .float-letter {
+      position: absolute; font-family: var(--font-display); font-weight: 700;
+      opacity: 0.08; animation: floatLetter 20s infinite cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .float-letter:nth-child(1) { font-size: 80px; color: var(--primary); top: 15%; left: 10%; animation-delay: 0s; }
+    .float-letter:nth-child(2) { font-size: 60px; color: var(--secondary); top: 25%; right: 15%; animation-delay: -4s; }
+    .float-letter:nth-child(3) { font-size: 90px; color: var(--accent); bottom: 20%; left: 20%; animation-delay: -8s; }
+    .float-letter:nth-child(4) { font-size: 70px; color: var(--purple); bottom: 30%; right: 10%; animation-delay: -12s; }
+    .float-letter:nth-child(5) { font-size: 75px; color: var(--primary); top: 50%; left: 5%; animation-delay: -16s; }
+    .float-letter:nth-child(6) { font-size: 65px; color: var(--secondary); top: 60%; right: 5%; animation-delay: -20s; }
+    @keyframes floatLetter {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      33% { transform: translateY(-25px) rotate(3deg); }
+      66% { transform: translateY(15px) rotate(-3deg); }
+    }
+
+    .landing-footer {
+      margin-top: 32px; padding-top: 20px; border-top: 1px solid rgba(0,0,0,0.06);
+      display: flex; justify-content: space-between; align-items: center;
+      animation: fadeIn 1s 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .footer-item {
+      font-size: 13px; color: var(--text-light); line-height: 1.6;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .footer-item strong { color: var(--primary); font-weight: 700; }
+    .footer-divider {
+      width: 4px; height: 4px; border-radius: 50%; background: var(--border);
+    }
+    
+    /* وضع التعلم */
+    .learn-letter-big {
+      font-family: 'Aref Ruqaa', cursive;
+      font-size: 120px;
+      color: var(--primary);
+      text-align: center;
+      margin: 10px 0;
+      background: rgba(78, 205, 196, 0.1);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .learn-steps-container {
+      text-align: right;
+      margin-top: 20px;
+    }
+    .learn-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 12px;
+      border-right: 4px solid var(--secondary);
+    }
+    .step-number {
+      background: var(--secondary);
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .step-text {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.6;
+      padding-top: 2px;
+    }
+
+    .target-audience {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: rgba(78, 205, 196, 0.08); color: var(--secondary);
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; 
+      margin-top: 16px; width: fit-content;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; top: 60px; bottom: 70px; width: 280px; box-shadow: var(--shadow-md); z-index: 100; border-radius: 0; }
+      .sidebar-left { right: 0; left: auto; border-right: none; border-left: 3px solid var(--border); transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      .sidebar-right { left: 0; right: auto; border-left: none; border-right: 3px solid var(--border); transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      .sidebar:not(.collapsed) { transform: translateX(0); }
+      .sidebar.collapsed .sidebar-options { width: 280px; padding: 12px; } 
+      .collapse-tab { display: none; }
+      .mobile-toggle { display: flex !important; }
+      .info-tip { display: none; }
+      .bottom-bar { padding: 10px; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .slider-with-text input[type=range] { width: 80px; }
+      .rewrite-btn span:last-child { display: none; }
+      .rewrite-btn { padding: 10px 16px; }
+      
+      .landing-content { 
+        grid-template-columns: 1fr; 
+        padding: 32px 24px; 
+        border-radius: 24px; 
+        text-align: center;
+      }
+      .landing-text-col { align-items: center; }
+      .landing-institution { justify-content: center; }
+      .landing-logo { justify-content: center; font-size: 42px; gap: 2px; }
+      .landing-title { font-size: 24px; }
+      .landing-subtitle { font-size: 15px; margin-bottom: 24px; }
+      .landing-start-btn { width: 100%; justify-content: center; padding: 16px 36px; font-size: 18px; border-radius: 14px; }
+      .landing-footer { 
+        flex-direction: column; 
+        gap: 10px; 
+        text-align: center; 
+      }
+      .footer-item { justify-content: center; }
+      .target-audience { margin: 16px auto 0; }
+      .landing-visual-col { display: none; }
+      .float-letter { font-size: 40px !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- شاشة الاستقبال الاحترافية -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="landing-page" id="landingPage">
+  <div class="landing-bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+  <div class="landing-content">
+    <!-- العمود النصي (يمين) -->
+    <div class="landing-text-col">
+      <!-- رأس الصفحة: معلومات المؤسسة -->
+      <div class="landing-institution">
+        <div class="institution-logo">
+          <!-- يمكنك استبدال هذا الرمز بشعار المركز الحقيقي: <img src="crmef-logo.png" alt="شعار المركز"> -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div class="institution-name">
+          <span>المركز الجهوي لمهن التربية والتكوين</span>
+          <span class="region">مراكش آسفي - ملحقة المشور</span>
+        </div>
+      </div>
+
+      <div class="landing-badge">
+        <span>✨</span>
+        <span>منصة تعليمية تفاعلية</span>
+      </div>
+      
+      <div class="landing-logo">
+        <span class="logo-word">خطاط الصغار</span>
+      </div>
+      
+      <h1 class="landing-title">حيث يبدأ الإبداع ويتشكل الجمال</h1>
+      <p class="landing-subtitle">منصة مبتكرة لتعليم فنون الخط العربي بأسلوب ممتع وآمن، مصممة خصيصاً لتنمية المهارات الحركية والفنية لدى المتعلمين.</p>
+      
+      <button class="landing-start-btn" onclick="startApp()">
+        <span>ابدأ رحلتك الإبداعية</span>
+        <span class="btn-icon">🚀</span>
+      </button>
+
+      <!-- تذييل الصفحة: معلومات المشروع والمصمم (سطر واحد ممتد) -->
+      <div class="landing-footer">
+        <div class="footer-item">تصميم: <strong>رضا أيت أمغار</strong></div>
+        <div class="footer-divider"></div>
+        <div class="footer-item">في إطار المشروع الشخصي</div>
+        <div class="footer-divider"></div>
+        <div class="footer-item">السنة التكوينية <strong>2025-2026</strong></div>
+      </div>
+      
+      <!-- الفئة المستهدفة -->
+      <div class="target-audience">
+        <span>🎯</span>
+        <span>موجهة إلى الأساتذة المتدربين ومتعلمي المرحلة الابتدائية</span>
+      </div>
+    </div>
+
+    <!-- العمود البصري (يسار) -->
+    <div class="landing-visual-col">
+      <div class="visual-card">
+        <span class="visual-letter main">ع</span>
+        <span class="visual-letter f1">ر</span>
+        <span class="visual-letter f2">ق</span>
+        <span class="visual-letter f3">ل</span>
+      </div>
+    </div>
+  </div>
+  <div class="floating-letters">
+    <span class="float-letter">ب</span>
+    <span class="float-letter">ج</span>
+    <span class="float-letter">م</span>
+    <span class="float-letter">ع</span>
+    <span class="float-letter">س</span>
+    <span class="float-letter">ن</span>
+  </div>
+</div>
+
+<div class="pen-cursor" id="penCursor">
+  <svg id="cursorPen" viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <defs>
+      <linearGradient id="nibGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#FFE66D"/>
+        <stop offset="100%" style="stop-color:#FF9F43"/>
+      </linearGradient>
+    </defs>
+    <path d="M16 44 L32 28 L52 8 L56 12 L36 32 L20 48 Z" fill="url(#nibGrad)" stroke="#2D3436" stroke-width="1.5"/>
+    <path d="M32 28 L52 8" stroke="#fff" stroke-width="1.5" opacity="0.6"/>
+    <path d="M16 44 L10 58 L22 50 Z" fill="#2D3436"/>
+    <circle cx="10" cy="58" r="2.5" fill="#2D3436"/>
+  </svg>
+
+  <svg id="cursorQuill" viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <path d="M46 6 C 46 6, 54 22, 50 40 C 46 58, 22 54, 16 48 C 10 42, 30 10, 46 6 Z" fill="#FFFFFF" stroke="#A29BFE" stroke-width="1.5"/>
+    <path d="M46 6 Q 30 30, 16 48" stroke="#6C5CE7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M42 12 L 48 18" stroke="#DFE6E9" stroke-width="1.5"/>
+    <path d="M38 18 L 46 24" stroke="#DFE6E9" stroke-width="1.5"/>
+    <path d="M34 24 L 44 30" stroke="#DFE6E9" stroke-width="1.5"/>
+    <path d="M16 48 L10 58 L20 52 Z" fill="#2D3436"/>
+    <circle cx="10" cy="58" r="2" fill="#2D3436"/>
+  </svg>
+
+  <svg id="cursorPencil" viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <path d="M10 58 L24 44 L26 48 Z" fill="#2D3436"/>
+    <path d="M24 44 L40 28 L42 32 L26 48 Z" fill="#FFEAA7" stroke="#FDCB6E" stroke-width="1"/>
+    <path d="M40 28 L56 12 L58 16 L42 32 Z" fill="#FF7675" stroke="#D63031" stroke-width="1.5"/>
+    <path d="M56 12 L60 8 L62 12 L58 16 Z" fill="#DFE6E9" stroke="#B2BEC3" stroke-width="1"/>
+    <path d="M60 8 L64 4 L66 8 L62 12 Z" fill="#FF7675" stroke="#D63031" stroke-width="1"/>
+  </svg>
+</div>
+
+<div class="app">
+  <div class="topbar">
+    <button class="ctrl-btn mobile-toggle" onclick="toggleMobileSidebar('left')" style="display:none;" aria-label="القائمة">&#9776;</button>
+    <div class="topbar-logo">خطاط <span>الصغار</span> 🎨</div>
+    <div class="topbar-subtitle">— هيا نتعلم ونمرح!</div>
+    <div class="topbar-spacer"></div>
+    <div class="star-counter" id="starCounter" title="مجموع النجوم">
+      ⭐ <span id="totalStars">0</span>
+    </div>
+    <div class="badge badge-gold" id="sessionStats" style="display: flex; align-items: center; gap: 6px;">
+      🌟 <span id="strokeCount">0</span> خطوط
+    </div>
+    <button class="ctrl-btn mobile-toggle" onclick="toggleMobileSidebar('right')" style="display:none;" aria-label="الإعدادات">&#9881;</button>
+    <div class="page-indicator" id="pageIndicator"></div>
+  </div>
+
+  <div class="body-row">
+    <div class="sidebar sidebar-left collapsed" id="sidebarLeft">
+      <div class="sidebar-options" id="leftSidebarOptions">
+        <button class="opt-btn" id="pageSelectBtn" onclick="toggleSubOptions('pageSelect')">
+          <span class="opt-icon">📄</span>
+          <span class="opt-label">الصفحة</span>
+        </button>
+        <div class="sub-options hidden" id="pageSelectSub">
+          <button class="sub-opt-btn active" onclick="setPage(0,this)">١</button>
+          <button class="sub-opt-btn" onclick="setPage(1,this)">٢</button>
+          <button class="sub-opt-btn" onclick="setPage(2,this)">٣</button>
+          <button class="sub-opt-btn" onclick="setPage(3,this)">٤</button>
+          <button class="sub-opt-btn" onclick="setPage(4,this)">٥</button>
+        </div>
+
+        <button class="opt-btn" id="penSizeBtn" onclick="toggleSubOptions('penSize')">
+          <span class="opt-icon">📏</span>
+          <span class="opt-label">سُمك القلم</span>
+        </button>
+        <div class="sub-options hidden" id="penSizeSub">
+          <button class="sub-opt-btn" onclick="setPenSize(2,this)">رفيع</button>
+          <button class="sub-opt-btn active" onclick="setPenSize(4,this)">وسط</button>
+          <button class="sub-opt-btn" onclick="setPenSize(8,this)">سميك</button>
+          <button class="sub-opt-btn" onclick="setPenSize(14,this)">عريض</button>
+        </div>
+
+        <button class="opt-btn" id="penTypeBtn" onclick="toggleSubOptions('penType')">
+          <span class="opt-icon">🖌️</span>
+          <span class="opt-label">نوع القلم</span>
+        </button>
+        <div class="sub-options hidden" id="penTypeSub">
+          <button class="sub-opt-btn active" onclick="setPenType('pen',this)"><span class="pen-icon-pen"></span></button>
+          <button class="sub-opt-btn" onclick="setPenType('pencil',this)"><span class="pen-icon-pencil"></span></button>
+          <button class="sub-opt-btn" onclick="setPenType('quill',this)"><span class="pen-icon-quill"></span></button>
+          <button class="sub-opt-btn" onclick="setPenType('none',this)"><span class="pen-icon-none"></span></button>
+        </div>
+
+        <button class="opt-btn" id="penColorBtn" onclick="toggleSubOptions('penColor')">
+          <span class="opt-icon">🎨</span>
+          <span class="opt-label">لون القلم</span>
+        </button>
+        <div class="sub-options hidden" id="penColorSub" style="grid-template-columns: repeat(5,1fr);"></div>
+
+        <button class="opt-btn" id="learnBtn" onclick="showLearnMode()">
+          <span class="opt-icon">🎓</span>
+          <span class="opt-label">وضع التعلم</span>
+        </button>
+
+        <button class="opt-btn" id="traceBtn" onclick="toggleTrace()">
+          <span class="opt-icon">👁️</span>
+          <span class="opt-label">تتبع</span>
+        </button>
+      </div>
+      <button class="collapse-tab" onclick="toggleSidebar('left')">
+        <span>◀</span>
+      </button>
+    </div>
+
+    <div class="canvas-area">
+      <div class="info-strip" id="infoStrip">
+        <span class="info-letter" id="infoLetter">ب</span>
+        <span class="info-name" id="infoName">حرف الباء</span>
+        <span id="infoBadge" class="badge badge-gold">موضع أول</span>
+        <span id="baselineBadge" class="badge badge-teal">↑ فوق السطر</span>
+        <span class="info-tip" id="infoTip">ابدأ من اليمين — خط أفقي ثم نقطة تحت</span>
+        <span id="modeLabel" class="badge badge-teal">كتابة حرة</span>
+      </div>
+
+      <div class="canvas-scroll" id="canvasScroll">
+        <div class="canvas-inner" id="canvasInner">
+          <canvas id="bgCanvas" width="4000"></canvas>
+          <canvas id="traceCanvas" width="4000"></canvas>
+          <canvas id="inkBleedCanvas" width="4000"></canvas>
+          <canvas id="mainCanvas" width="4000"></canvas>
+        </div>
+      </div>
+
+      <div class="bottom-bar">
+        <div class="ctrl-group">
+          <button class="rewrite-btn" id="rewriteBtn" onclick="toggleRewrite()">
+            <span>▶</span>
+            <span>شاهد الرسم</span>
+          </button>
+        </div>
+        <div class="bottom-divider"></div>
+        <div class="ctrl-group">
+          <div class="slider-with-text">
+            <input type="range" id="zoomSlider" min="0.5" max="3" value="1" step="0.1"/>
+            <span class="slider-text">تكبير <span id="zoomValue">100%</span></span>
+          </div>
+          <div class="slider-with-text">
+            <input type="range" id="speedSlider" min="0.5" max="5" value="2" step="0.1"/>
+            <span class="slider-text">سرعة <span id="speedValue">2x</span></span>
+          </div>
+        </div>
+        <div class="bottom-divider"></div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn" id="undoBtn" onclick="undo()" title="تراجع" disabled>↩️</button>
+          <button class="ctrl-btn" id="redoBtn" onclick="redo()" title="إعادة" disabled>↪️</button>
+        </div>
+        <div class="bottom-divider"></div>
+        <button class="ctrl-btn-text danger" onclick="clearPage()">
+          <span>🗑️</span>
+          <span>مسح الكل</span>
+        </button>
+        <button class="ctrl-btn-text" onclick="saveScreenshotWithAssessment()">
+          <span>📸</span>
+          <span>لقطة شاشة</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar sidebar-right collapsed" id="sidebarRight">
+      <button class="collapse-tab" onclick="toggleSidebar('right')">
+        <span>▶</span>
+      </button>
+      <div class="sidebar-options" id="rightSidebarOptions">
+        <button class="opt-btn" id="pageLinesBtn" onclick="toggleSubOptions('pageLines')">
+          <span class="opt-icon">📏</span>
+          <span class="opt-label">سطور الصفحة</span>
+        </button>
+        <div class="sub-options hidden" id="pageLinesSub">
+          <button class="sub-opt-btn active" onclick="setPageLines('tram',this)">عربية</button>
+          <button class="sub-opt-btn" onclick="setPageLines('dotted',this)">منقطة</button>
+          <button class="sub-opt-btn" onclick="setPageLines('ruled',this)">مسطرة</button>
+          <button class="sub-opt-btn" onclick="setPageLines('blank',this)">فارغة</button>
+        </div>
+
+        <button class="opt-btn" id="pageColorBtn" onclick="toggleSubOptions('pageColor')">
+          <span class="opt-icon">🖼️</span>
+          <span class="opt-label">لون الورقة</span>
+        </button>
+        <div class="sub-options hidden" id="pageColorSub" style="grid-template-columns: repeat(3,1fr);">
+          <button class="sub-opt-color active" style="background:#FFFFFF" onclick="setPageColor('#FFFFFF',this)"></button>
+          <button class="sub-opt-color" style="background:#FFF5E6" onclick="setPageColor('#FFF5E6',this)"></button>
+          <button class="sub-opt-color" style="background:#E3FDFD" onclick="setPageColor('#E3FDFD',this)"></button>
+          <button class="sub-opt-color" style="background:#FFF0F5" onclick="setPageColor('#FFF0F5',this)"></button>
+          <button class="sub-opt-color" style="background:#F0FFF4" onclick="setPageColor('#F0FFF4',this)"></button>
+        </div>
+
+        <button class="opt-btn feature-btn" onclick="showTeacherMode()">
+          <span class="opt-icon">👨‍🏫</span>
+          <span class="opt-label">وضع الأستاذ</span>
+        </button>
+
+        <button class="opt-btn" id="themeBtn" onclick="toggleSubOptions('theme')">
+          <span class="opt-icon">🎨</span>
+          <span class="opt-label">الثيمات</span>
+        </button>
+        <div class="sub-options hidden" id="themeSub" style="grid-template-columns: repeat(3,1fr);">
+          <button class="sub-opt-btn active" onclick="setTheme('default',this)">أبيض</button>
+          <button class="sub-opt-btn" onclick="setTheme('chalkboard',this)">سبورة</button>
+          <button class="sub-opt-btn" onclick="setTheme('space',this)">فضاء</button>
+        </div>
+
+        <button class="opt-btn" id="handedBtn" onclick="toggleLeftHanded()">
+          <span class="opt-icon">🖐️</span>
+          <span class="opt-label" id="handedLabel">وضع اليمين</span>
+        </button>
+
+        <button class="opt-btn" onclick="toggleFullscreen()">
+          <span class="opt-icon">🖥️</span>
+          <span class="opt-label">ملء الشاشة</span>
+        </button>
+
+        <button class="opt-btn" id="lettersBtn" onclick="toggleSubOptions('letters')">
+          <span class="opt-icon">🔤</span>
+          <span class="opt-label">الحروف</span>
+        </button>
+        <div class="sub-options hidden" id="lettersSub" style="grid-template-columns: repeat(5,1fr);"></div>
+
+        <button class="opt-btn" onclick="showLineRules()">
+          <span class="opt-icon">📏</span>
+          <span class="opt-label">قواعد السطر</span>
+        </button>
+
+        <button class="opt-btn" onclick="showHelp()">
+          <span class="opt-icon">❓</span>
+          <span class="opt-label">مساعدة</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="rulesModal">
+  <div class="modal" style="max-width: 500px;">
+    <h2>📏 قواعد كتابة الحروف على السطر</h2>
+    <div class="rules-content">
+      <div class="reminder-box" style="background: #FFF0F5; border-color: var(--primary); margin-bottom: 20px;">
+        <h3 style="color: var(--primary);">⚠️ تذكير مهم</h3>
+        <p style="font-size: 14px; margin: 0; color: var(--text);">
+          <strong>السطر الأحمر هو المرجع الأساسي</strong> للكتابة. يجب أن تستقر عليه الحروف أو تنزل منه وفقاً لقواعدها.
+        </p>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">1️⃣ حروف تستقر كاملة على السطر</div>
+        <div class="rule-letters">أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن هـ و ي</div>
+        <div class="rule-desc">
+          يبدأ الحرف من السطر أو فوقه قليلاً، وينتهي على السطر. لا ينزل جزء منه أسفل السطر (إلا في حالات الاتصال).
+        </div>
+        <div class="rule-examples">أمثلة: باب – درس – نور – قلم</div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">2️⃣ حروف ينزل جزء منها أسفل السطر</div>
+        <div class="rule-desc" style="margin-bottom: 10px;">هذه الحروف تحتاج إلى عناية خاصة لنزول ذيلها أو بطنها تحت <strong>السطر الأحمر</strong>:</div>
+        
+        <div style="margin-bottom: 12px;">
+          <strong>🔹 ج – ح – خ:</strong> جسم الحرف على السطر، والبطن ينزل تحته.
+          <div class="rule-examples">جبل – حديقة – خالد</div>
+        </div>
+        
+        <div style="margin-bottom: 12px;">
+          <strong>🔹 ع – غ:</strong> يبدأ على السطر، ويمتد جزء منه أسفله (في وسط وآخر الكلمة).
+          <div class="rule-examples">ملعب – مغرب – فرع</div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <strong>🔹 م – ن – ي (في آخر الكلمة):</strong> جسم الحرف على السطر، والذيل النهائي ينزل أسفل السطر.
+          <div class="rule-examples">قلم – حسن – كرسي</div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-title">3️⃣ خطوات كتابة الحرف بشكل صحيح</div>
+        <ul class="steps-list">
+          <li>حدد نقطة البداية بالنسبة للسطر الأحمر.</li>
+          <li>ارسم جسم الحرف فوق السطر أو عليه بدقة.</li>
+          <li>حافظ على حجم الحرف المناسب والمتناسق.</li>
+          <li>إذا كان الحرف من الحروف النازلة، ارسم الذيل أسفل السطر الأحمر بوضوح.</li>
+          <li>عُد إلى السطر الأحمر عند البدء في كتابة الحرف التالي.</li>
+        </ul>
+      </div>
+
+      <div class="reminder-box">
+        <h3>💡 نصائح ذهبية للخطاط الصغير</h3>
+        <ul>
+          <li>✅ السطر الأحمر هو صديقك ومرجعك الدائم لضبط الحروف.</li>
+          <li>✅ راقب جيداً الحروف التي تنزل تحت السطر (ج، ح، خ، ع، غ، م، ن، ي).</li>
+          <li>✅ ابدأ دائماً من اليمين واتجه لليسار.</li>
+        </ul>
+      </div>
+    </div>
+    <button class="modal-close" onclick="closeLineRules()" style="margin-top: 15px;">فهمت، هيا نكتب! ✍️</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- وضع التعلم: مراحل كتابة الحرف -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="learnModal">
+  <div class="modal" style="max-width: 500px;">
+    <h2>🎓 وضع التعلم: حرف <span id="learnLetterName"></span></h2>
+    <div class="learn-letter-big" id="learnLetterDisplay"></div>
+    <div class="learn-steps-container" id="learnSteps"></div>
+    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+      <button class="modal-close" style="background: var(--secondary);" onclick="closeLearnModeAndTrace()">تتبع الحرف الآن ✍️</button>
+      <button class="modal-close" style="background: var(--border); color: var(--text);" onclick="closeLearnMode()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="helpModal">
+  <div class="modal">
+    <h2>أهلاً بك يا بطل! 🦸‍♂️</h2>
+    <p>
+      <strong>🎨 الكتابة الحرة:</strong> ارسم بحرية على اللوحة باستخدام الماوس أو إصبعك.<br/><br/>
+      <strong>👁️ وضع التتبع:</strong> اضغط على "تتبع" لتظهر صورة خفيفة للحرف وحاول أن ترسم فوقها!<br/><br/>
+      <strong>🪶 أنواع الأقلام:</strong> جرّب القلم العادي، الرصاص، أو الريشة السحرية.<br/><br/>
+      <strong>▶ شاهد الرسم:</strong> اضغط هنا لترى كيف يُرسم الحرف تلقائياً خطوة بخطوة.<br/><br/>
+      <strong>⌨️ اختصارات:</strong> Ctrl+Z تراجع | Ctrl+Y إعادة | Ctrl+S حفظ
+    </p>
+    <button class="modal-close" onclick="closeHelp()">هيا نبدأ! 🚀</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- وضع الأستاذ: مولد الكلمات المخصص -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="teacherModal">
+  <div class="modal" style="max-width: 500px;">
+    <h2>👨‍🏫 مولد كلمات التدريب</h2>
+    <p>اكتب الكلمة التي تريد أن يتدرب عليها المتعلمون، وسيقوم النظام بإنشاء ورقة تدريب مخصصة فوراً.</p>
+    <input type="text" id="customWordInput" class="teacher-input" placeholder="اكتب كلمة هنا... (مثال: مدرسة)" maxlength="10" oninput="this.value = this.value.replace(/[^ا-ي\s]/g, '')">
+    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+      <button class="modal-close" style="background: var(--secondary);" onclick="generateCustomWord()">إنشاء الورقة ✨</button>
+      <button class="modal-close" style="background: var(--border); color: var(--text);" onclick="closeTeacherMode()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- التقييم الذاتي بعد الحفظ -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="assessmentModal">
+  <div class="modal">
+    <h2>🌟 قيّم رسمتك!</h2>
+    <p>كم نجمة تستحق هذه المحاولة الرائعة؟</p>
+    <div class="assessment-stars" id="assessmentStars">
+      <span class="assessment-star" onclick="rateAssessment(1)">⭐</span>
+      <span class="assessment-star" onclick="rateAssessment(2)">⭐</span>
+      <span class="assessment-star" onclick="rateAssessment(3)">⭐</span>
+      <span class="assessment-star" onclick="rateAssessment(4)">⭐</span>
+      <span class="assessment-star" onclick="rateAssessment(5)">⭐</span>
+    </div>
+    <button class="modal-close" onclick="closeAssessment()">حفظ وإنهاء 🎉</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  خطاط الصغار — النسخة المصححة v2.0
+//  التصحيحات الرئيسية:
+//  1. توافق موضع الحروف في وضع التتبع مع السطر الأحمر
+//  2. مراعاة قواعد السطر (فوق/تحت/على) لكل شكل حرف
+//  3. إصلاح التكبير بدون CSS transform المُضلِل
+//  4. تحديث وضع التتبع عند تغيير الحرف
+//  5. تصنيف دقيق للحروف حسب موقعها في الكلمة
+//  6. تحسين لقطة الشاشة
+// ═══════════════════════════════════════════════════════════════
+
+// ─── الثوابت ───
+const TRAM_ROW_H = 80;        // ارتفاع صف السطر العربي
+const TRAM_BASELINE_OFFSET = 40; // موقع السطر الأحمر داخل الصف
+const TRACE_FONT_BASE = 55;   // حجم الخط الأساسي للتتبع
+const TRACE_ROW_GAP = 160;    // المسافة بين صفوف التتبع
+const CANVAS_WIDTH = 4000;    // عرض اللوحة
+
+// ─── بيانات الحروف المصححة ───
+// كل حرف له: أشكاله + تصنيف السطر لكل شكل + تسميات
+const LETTERS = [
+  // ═══ الحروف غير المتصلة (شكلان فقط: منفصل ونهاية) ═══
+  { ar:'ا', name:'الألف', tip:'ألف مستقيمة من أعلى إلى أسفل.', 
+    baseline: { isolated:'above', final:'above' },
+    forms:['ا','ـا'], labels:['منفصل','نهاية'] },
+  { ar:'د', name:'الدال', tip:'زاوية حادة ثم منحنى.', 
+    baseline: { isolated:'above', final:'above' },
+    forms:['د','ـد'], labels:['منفصل','نهاية'] },
+  { ar:'ذ', name:'الذال', tip:'مثل الدال بنقطة فوق.', 
+    baseline: { isolated:'above', final:'above' },
+    forms:['ذ','ـذ'], labels:['منفصل','نهاية'] },
+  { ar:'ر', name:'الراء', tip:'منحنى لطيف إلى الأسفل.', 
+    baseline: { isolated:'above', final:'above' },
+    forms:['ر','ـر'], labels:['منفصل','نهاية'] },
+  { ar:'ز', name:'الزاي', tip:'مثل الراء بنقطة فوق.', 
+    baseline: { isolated:'above', final:'above' },
+    forms:['ز','ـز'], labels:['منفصل','نهاية'] },
+  { ar:'و', name:'الواو', tip:'رأس دائري + ذيل منحنٍ.', 
+    baseline: { isolated:'above', final:'above' },
+    forms:['و','ـو'], labels:['منفصل','نهاية'] },
+
+  // ═══ الحروف المتصلة — فوق السطر ═══
+  { ar:'ب', name:'الباء', tip:'خط أفقي ثم نقطة تحت.', 
+    baseline: { isolated:'above', initial:'above', medial:'above', final:'above' },
+    forms:['ب','بـ','ـبـ','ـب'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ت', name:'التاء', tip:'مثل الباء بنقطتين فوق.', 
+    baseline: { isolated:'above', initial:'above', medial:'above', final:'above' },
+    forms:['ت','تـ','ـتـ','ـت'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ث', name:'الثاء', tip:'ثلاث نقاط فوق بشكل مثلث.', 
+    baseline: { isolated:'above', initial:'above', medial:'above', final:'above' },
+    forms:['ث','ثـ','ـثـ','ـث'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ط', name:'الطاء', tip:'طاسة دائرية مع عمود.', 
+    baseline: { isolated:'above', initial:'above', medial:'above', final:'above' },
+    forms:['ط','طـ','ـطـ','ـط'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ظ', name:'الظاء', tip:'مثل الطاء بنقطة فوق.', 
+    baseline: { isolated:'above', initial:'above', medial:'above', final:'above' },
+    forms:['ظ','ظـ','ـظـ','ـظ'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ك', name:'الكاف', tip:'ذراع وبطن، أشكال متعددة.', 
+    baseline: { isolated:'above', initial:'above', medial:'above', final:'above' },
+    forms:['ك','كـ','ـكـ','ـك'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ل', name:'اللام', tip:'قوس هابط ثم ذيل أفقي.', 
+    baseline: { isolated:'above', initial:'above', medial:'above', final:'above' },
+    forms:['ل','لـ','ـلـ','ـل'], labels:['منفصل','بداية','وسط','نهاية'] },
+
+  // ═══ الحروف المتصلة — على السطر ═══
+  { ar:'س', name:'السين', tip:'ثلاثة أسنان متتالية.', 
+    baseline: { isolated:'on', initial:'on', medial:'on', final:'on' },
+    forms:['س','سـ','ـسـ','ـس'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ش', name:'الشين', tip:'ثلاث أسنان + ثلاث نقاط فوق.', 
+    baseline: { isolated:'on', initial:'on', medial:'on', final:'on' },
+    forms:['ش','شـ','ـشـ','ـش'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ص', name:'الصاد', tip:'بيضة أفقية مع عروة.', 
+    baseline: { isolated:'on', initial:'on', medial:'on', final:'on' },
+    forms:['ص','صـ','ـصـ','ـص'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ض', name:'الضاد', tip:'مثل الصاد بنقطة فوق.', 
+    baseline: { isolated:'on', initial:'on', medial:'on', final:'on' },
+    forms:['ض','ضـ','ـضـ','ـض'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ف', name:'الفاء', tip:'دائرة صغيرة + ذيل + نقطة.', 
+    baseline: { isolated:'on', initial:'on', medial:'on', final:'on' },
+    forms:['ف','فـ','ـفـ','ـف'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ق', name:'القاف', tip:'مثل الفاء بنقطتين فوق.', 
+    baseline: { isolated:'on', initial:'on', medial:'on', final:'on' },
+    forms:['ق','قـ','ـقـ','ـق'], labels:['منفصل','بداية','وسط','نهاية'] },
+
+  // ═══ الحروف المتصلة — تحت السطر ═══
+  { ar:'ج', name:'الجيم', tip:'دائرة ناقصة مع ذيل، نقطة داخل.', 
+    baseline: { isolated:'below', initial:'below', medial:'on', final:'below' },
+    forms:['ج','جـ','ـجـ','ـج'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ح', name:'الحاء', tip:'مثل الجيم بدون نقطة.', 
+    baseline: { isolated:'below', initial:'below', medial:'on', final:'below' },
+    forms:['ح','حـ','ـحـ','ـح'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'خ', name:'الخاء', tip:'مثل الحاء بنقطة فوق.', 
+    baseline: { isolated:'below', initial:'below', medial:'on', final:'below' },
+    forms:['خ','خـ','ـخـ','ـخ'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ع', name:'العين', tip:'كأنها عين تنظر يميناً.', 
+    baseline: { isolated:'below', initial:'below', medial:'on', final:'below' },
+    forms:['ع','عـ','ـعـ','ـع'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'غ', name:'الغين', tip:'مثل العين بنقطة فوق.', 
+    baseline: { isolated:'below', initial:'below', medial:'on', final:'below' },
+    forms:['غ','غـ','ـغـ','ـغ'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'م', name:'الميم', tip:'دائرة صغيرة كاملة + ذيل.', 
+    baseline: { isolated:'below', initial:'below', medial:'on', final:'below' },
+    forms:['م','مـ','ـمـ','ـم'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ن', name:'النون', tip:'مثل الباء بنقطة فوق.', 
+    baseline: { isolated:'below', initial:'below', medial:'on', final:'below' },
+    forms:['ن','نـ','ـنـ','ـن'], labels:['منفصل','بداية','وسط','نهاية'] },
+  { ar:'ي', name:'الياء', tip:'مثل الباء بنقطتين تحت + ذيل.', 
+    baseline: { isolated:'below', initial:'below', medial:'on', final:'below' },
+    forms:['ي','يـ','ـيـ','ـي'], labels:['منفصل','بداية','وسط','نهاية'] },
+
+  // ═══ الهاء: حالة خاصة ═══
+  { ar:'ه', name:'الهاء', tip:'أشكالها الأربعة مختلفة!', 
+    baseline: { isolated:'above', initial:'above', medial:'on', final:'above' },
+    forms:['ه','هـ','ـهـ','ـه'], labels:['منفصل','بداية','وسط','نهاية'] },
+];
+
+const COLORS = ['#2D3436', '#FF6B6B', '#00B894', '#0984E3', '#6C5CE7', '#E17055', '#FDCB6E', '#00CEC9', '#E84393', '#636E72'];
+
+// ─── حالة التطبيق ───
+let state = {
+  currentPage: 0,
+  pages: Array(5).fill(null).map(() => ({ strokes: [], redo: [], bg: 'tram', color: '#FFFFFF' })),
+  penColor: '#2D3436',
+  penSize: 4,
+  penType: 'pen',
+  currentLetter: LETTERS[6], // الباء كحرف افتراضي
+  zoom: 1,
+  speed: 2,
+  isDrawing: false,
+  currentStroke: [],
+  lastPos: null,
+  lastTime: 0,
+  traceMode: false,
+  loopMode: false,
+  activePointerId: null,
+  hasPointerEvents: false,
+  // New Features State
+  totalStars: parseInt(localStorage.getItem('khattatStars') || '0'),
+  isLeftHanded: false,
+  currentTheme: 'default'
+};
+
+// ─── العناصر ───
+const bgCanvas = document.getElementById('bgCanvas');
+const trCanvas = document.getElementById('traceCanvas');
+const inkBleedCanvas = document.getElementById('inkBleedCanvas');
+const mainCanvas = document.getElementById('mainCanvas');
+const bgCtx = bgCanvas.getContext('2d');
+const trCtx = trCanvas.getContext('2d');
+const inkCtx = inkBleedCanvas.getContext('2d');
+const ctx = mainCanvas.getContext('2d');
+const penCursor = document.getElementById('penCursor');
+const canvasScroll = document.getElementById('canvasScroll');
+const canvasInner = document.getElementById('canvasInner');
+
+// ═══════════════════════════════════════════════════════════════
+//  دوال الرسم والخلفية
+// ═══════════════════════════════════════════════════════════════
+
+function resizeCanvasHeight() {
+  const h = canvasScroll.clientHeight;
+  [bgCanvas, trCanvas, inkBleedCanvas, mainCanvas].forEach(c => c.height = h);
+  drawBg();
+  redrawAll();
+  if (state.traceMode) drawTraceGuide();
+}
+
+function drawBg() {
+  const w = CANVAS_WIDTH, h = bgCanvas.height;
+  const page = state.pages[state.currentPage];
+  bgCtx.clearRect(0, 0, w, h);
+  bgCtx.fillStyle = page.color;
+  bgCtx.fillRect(0, 0, w, h);
+
+  const style = page.bg;
+  if (style === 'tram') {
+    // السطر العربي: 4 خطوط في كل صف
+    // y = بداية الصف
+    // y+0 = السطر العلوي (التعلية)
+    // y+20 = السطر الثاني
+    // y+40 = السطر الأحمر (الأساس) ← المرجع الرئيسي
+    // y+60 = السطر السفلي
+    for (let y = 20; y < h; y += TRAM_ROW_H) {
+      bgCtx.strokeStyle = '#DFE6E9'; bgCtx.lineWidth = 1;
+      [y, y+20, y+60].forEach(ly => { 
+        bgCtx.beginPath(); bgCtx.moveTo(0, ly); bgCtx.lineTo(w, ly); bgCtx.stroke(); 
+      });
+      bgCtx.strokeStyle = '#FF6B6B'; bgCtx.lineWidth = 2.5;
+      bgCtx.beginPath(); bgCtx.moveTo(0, y + TRAM_BASELINE_OFFSET); bgCtx.lineTo(w, y + TRAM_BASELINE_OFFSET); bgCtx.stroke();
+    }
+  } else if (style === 'dotted') {
+    bgCtx.fillStyle = '#B2BEC3';
+    for (let y = 40; y < h; y += 35) {
+      for (let x = 20; x < w; x += 35) {
+        bgCtx.beginPath(); bgCtx.arc(x, y, 1.5, 0, Math.PI*2); bgCtx.fill();
+      }
+    }
+  } else if (style === 'ruled') {
+    bgCtx.strokeStyle = '#DFE6E9'; bgCtx.lineWidth = 1;
+    for (let y = 50; y < h; y += 50) {
+      bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(w, y); bgCtx.stroke();
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  وضع التتبع — النسخة المصححة
+// ═══════════════════════════════════════════════════════════════
+
+/**
+ * تحسب الإزاحة الرأسية للحرف بناءً على قواعد السطر
+ * @param {string} baselineType - 'above' | 'on' | 'below'
+ * @param {number} fontSize - حجم الخط
+ * @returns {number} الإزاحة بالبكسل
+ */
+function getBaselineOffset(baselineType, fontSize) {
+  // في الخط العربي، وحدة القياس = حجم النقطة ≈ 1/5 ارتفاع الألف
+  const dotUnit = fontSize / 5;
+  switch(baselineType) {
+    case 'above': 
+      // الحرف فوق السطر: ينزل قليلاً ليظهر جسمه فوق السطر الأحمر
+      // مثال: الباء (ب) — الجسم فوق السطر، النقطة تحته
+      return dotUnit * 0.3;
+    case 'below': 
+      // الحرف ينزل تحت السطر: يرتفع قليلاً ليظهر ذيله/بطنه تحت السطر الأحمر
+      // مثال: الجيم (ج) — الجسم على السطر، البطن تحته
+      return -dotUnit * 1.5;
+    case 'on': 
+      // الحرف على السطر: بدون إزاحة
+      // مثال: السين (س) — تستقر تماماً على السطر
+      return 0;
+    default: 
+      return 0;
+  }
+}
+
+/**
+ * ترسم دليل التتبع للحرف المختار
+ * التصحيحات:
+ * 1. توافق موضع الحروف مع السطر الأحمر (y+40 في كل صف)
+ * 2. مراعاة قواعد السطر لكل شكل (فوق/تحت/على)
+ * 3. zoom يؤثر فقط على حجم الخط وليس على المواضع
+ */
+function drawTraceGuide() {
+  const w = CANVAS_WIDTH, h = trCanvas.height;
+  trCtx.clearRect(0, 0, w, h);
+  if (!state.traceMode) return;
+
+  const letter = state.currentLetter;
+  const forms = letter.forms || [letter.ar];
+  const labels = letter.labels || ['منفصل', 'بداية', 'وسط', 'نهاية'];
+  const baselineMap = letter.baseline || {};
+  
+  // حجم الخط يتناسب مع التكبير (للعرض فقط)
+  const sz = TRACE_FONT_BASE * state.zoom;
+
+  trCtx.save();
+  trCtx.font = 'bold ' + sz + 'px "Amiri", serif';
+  trCtx.textAlign = 'center';
+  trCtx.textBaseline = 'alphabetic';
+
+  forms.forEach(function(form, idx) {
+    // حساب موقع السطر الأحمر لهذا الصف
+    // الصف الأول يبدأ عند y=20، السطر الأحمر عند y+40
+    const rowStartY = 20 + idx * TRACE_ROW_GAP;
+    const baselineY = rowStartY + TRAM_BASELINE_OFFSET;
+    
+    if (baselineY > h - 20) return;
+
+    // تحديد نوع السطر لهذا الشكل
+    const formTypes = ['isolated', 'initial', 'medial', 'final'];
+    const formType = formTypes[idx] || 'isolated';
+    const blType = baselineMap[formType] || baselineMap || 'on';
+    
+    // حساب الإزاحة بناءً على قواعد السطر
+    const offset = getBaselineOffset(blType, sz);
+    const drawY = baselineY + offset;
+
+    // رسم تسمية الشكل (دائماً واضحة)
+    trCtx.globalAlpha = 0.6;
+    trCtx.font = 'bold 13px "Tajawal", sans-serif';
+    trCtx.textAlign = 'right';
+    trCtx.fillStyle = '#FF6B6B';
+    trCtx.fillText(labels[idx] || '', w - 40, baselineY - 18);
+
+    // رسم خط مرجعي خفيف للسطر الأحمر في منطقة التتبع
+    trCtx.globalAlpha = 0.1;
+    trCtx.strokeStyle = '#FF6B6B';
+    trCtx.lineWidth = 2;
+    trCtx.beginPath();
+    trCtx.moveTo(40, baselineY);
+    trCtx.lineTo(w - 40, baselineY);
+    trCtx.stroke();
+
+    // رسم الحرف شفافاً للتتبع
+    trCtx.globalAlpha = 0.15;
+    trCtx.font = 'bold ' + sz + 'px "Amiri", serif';
+    trCtx.textAlign = 'center';
+    trCtx.fillStyle = '#00B894';
+    
+    const spacing = Math.min(180, (w - 200) / 8);
+    const startX = w - 100;
+    for (let i = 0; i < 8; i++) {
+      trCtx.fillText(form, startX - (i * spacing), drawY);
+    }
+    
+    // مؤشر بصري للحروف النازلة (نقطة حمراء صغيرة)
+    if (blType === 'below') {
+      trCtx.globalAlpha = 0.12;
+      trCtx.fillStyle = '#FF6B6B';
+      trCtx.beginPath();
+      trCtx.arc(startX + 30, baselineY + 5, 3, 0, Math.PI * 2);
+      trCtx.fill();
+    }
+  });
+  
+  trCtx.restore();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  المؤشر والتفاعل
+// ═══════════════════════════════════════════════════════════════
+
+function updatePenCursor(x, y) {
+  if (state.penType === 'none') {
+    penCursor.classList.remove('visible');
+    canvasScroll.style.cursor = 'not-allowed';
+    return;
+  }
+  canvasScroll.style.cursor = 'none';
+  penCursor.classList.add('visible');
+  
+  document.getElementById('cursorPen').style.display = state.penType === 'pen' ? 'block' : 'none';
+  document.getElementById('cursorQuill').style.display = state.penType === 'quill' ? 'block' : 'none';
+  document.getElementById('cursorPencil').style.display = state.penType === 'pencil' ? 'block' : 'none';
+
+  penCursor.style.left = (x - 10) + 'px';
+  penCursor.style.top = (y - 58) + 'px';
+  penCursor.style.transform = 'rotate(45deg)';
+}
+
+function hidePenCursor() {
+  penCursor.classList.remove('visible');
+  canvasScroll.style.cursor = 'default';
+}
+
+function spawnConfetti(x, y) {
+  const colors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#FF9F43', '#A29BFE', '#00B894'];
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('div');
+    el.style.position = 'fixed';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.width = (6 + Math.random() * 8) + 'px';
+    el.style.height = el.style.width;
+    el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.pointerEvents = 'none';
+    el.style.zIndex = '10000';
+    document.body.appendChild(el);
+    
+    const angle = Math.random() * Math.PI * 2;
+    const velocity = 60 + Math.random() * 120;
+    const tx = Math.cos(angle) * velocity;
+    const ty = Math.sin(angle) * velocity - 80;
+    
+    el.animate([
+      { transform: 'translate(0, 0) scale(1) rotate(0deg)', opacity: 1 },
+      { transform: 'translate(' + tx + 'px, ' + ty + 'px) scale(0) rotate(' + (Math.random() * 360) + 'deg)', opacity: 0 }
+    ], {
+      duration: 800 + Math.random() * 400,
+      easing: 'cubic-bezier(0, .9, .57, 1)',
+    }).onfinish = () => el.remove();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  تحديد الإحداثيات — النسخة المصححة
+// ═══════════════════════════════════════════════════════════════
+
+/**
+ * تحويل إحداثيات المؤشر إلى إحداثيات Canvas
+ * التصحيح: إزالة القسمة على zoom لأننا لم نعد نستخدم CSS transform
+ * بدلاً من ذلك، نستخدم zoom فقط لتغيير حجم الخط وحجم الفرشاة
+ */
+function getPointerPos(e) {
+  const rect = mainCanvas.getBoundingClientRect();
+  const scroll = canvasScroll;
+  let clientX, clientY, pressure = 0.5;
+
+  if (e.touches && e.touches.length > 0) {
+    clientX = e.touches[0].clientX;
+    clientY = e.touches[0].clientY;
+    if (e.touches[0].force !== undefined) pressure = e.touches[0].force;
+  } else if (e.changedTouches && e.changedTouches.length > 0) {
+    clientX = e.changedTouches[0].clientX;
+    clientY = e.changedTouches[0].clientY;
+    if (e.changedTouches[0].force !== undefined) pressure = e.changedTouches[0].force;
+  } else {
+    clientX = e.clientX;
+    clientY = e.clientY;
+    if (e.pressure !== undefined) pressure = e.pressure;
+  }
+
+  // إزالة القسمة على zoom — نستخدم إحداثيات Canvas المباشرة
+  // zoom يؤثر فقط على حجم الخط وليس على الإحداثيات
+  return {
+    x: (clientX - rect.left) + scroll.scrollLeft,
+    y: (clientY - rect.top) + scroll.scrollTop,
+    pressure: pressure
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  دوال رسم الخطوط (بدون تغيير)
+// ═══════════════════════════════════════════════════════════════
+
+function drawCalligraphyStroke(context, points, size, nibAngle) {
+  if (!points || points.length < 2) return;
+  context.beginPath();
+  let leftEdge = [], rightEdge = [];
+
+  for (let i = 0; i < points.length - 1; i++) {
+    const p1 = points[i], p2 = points[i+1];
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    if (Math.sqrt(dx*dx + dy*dy) === 0) continue;
+
+    const moveAngle = Math.atan2(dy, dx);
+    let angleDiff = moveAngle - nibAngle;
+    while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+    while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+    
+    const thicknessFactor = Math.abs(Math.sin(angleDiff));
+    const currentWidth = size * (0.15 + 0.85 * thicknessFactor); 
+    const nx = Math.cos(nibAngle) * currentWidth / 2;
+    const ny = Math.sin(nibAngle) * currentWidth / 2;
+
+    leftEdge.push({ x: p1.x + nx, y: p1.y + ny });
+    rightEdge.push({ x: p1.x - nx, y: p1.y - ny });
+  }
+  
+  const last = points[points.length - 1], prev = points[points.length - 2];
+  const dx = last.x - prev.x, dy = last.y - prev.y;
+  const moveAngle = Math.atan2(dy, dx);
+  let angleDiff = moveAngle - nibAngle;
+  while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+  while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+  const thicknessFactor = Math.abs(Math.sin(angleDiff));
+  const currentWidth = size * (0.15 + 0.85 * thicknessFactor);
+  const nx = Math.cos(nibAngle) * currentWidth / 2;
+  const ny = Math.sin(nibAngle) * currentWidth / 2;
+  leftEdge.push({ x: last.x + nx, y: last.y + ny });
+  rightEdge.push({ x: last.x - nx, y: last.y - ny });
+
+  context.moveTo(leftEdge[0].x, leftEdge[0].y);
+  for (let i = 1; i < leftEdge.length; i++) context.lineTo(leftEdge[i].x, leftEdge[i].y);
+  for (let i = rightEdge.length - 1; i >= 0; i--) context.lineTo(rightEdge[i].x, rightEdge[i].y);
+  context.closePath();
+  context.fill();
+}
+
+function drawPencilStroke(context, points, size, color) {
+  if (points.length < 2) return;
+  context.save();
+  context.strokeStyle = color;
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  
+  context.globalAlpha = 0.7;
+  context.lineWidth = size;
+  context.beginPath();
+  context.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) context.lineTo(points[i].x, points[i].y);
+  context.stroke();
+  
+  context.globalAlpha = 0.3;
+  context.lineWidth = size * 0.4;
+  context.beginPath();
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    if (i === 0) context.moveTo(p.x + (Math.random()-0.5)*size, p.y + (Math.random()-0.5)*size);
+    else context.lineTo(p.x + (Math.random()-0.5)*size, p.y + (Math.random()-0.5)*size);
+  }
+  context.stroke();
+  context.restore();
+}
+
+function drawStroke(context, points, size, color, type) {
+  if (!points || points.length < 2) return;
+  if (type === 'quill') {
+    context.fillStyle = color;
+    drawCalligraphyStroke(context, points, size, Math.PI / 4);
+  } else if (type === 'pencil') {
+    drawPencilStroke(context, points, size, color);
+  } else {
+    context.beginPath();
+    context.strokeStyle = color;
+    context.lineWidth = size;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    
+    // رسم سلس باستخدام المنحنيات التربيعية (Quadratic Curves)
+    if (points.length >= 3) {
+      context.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length - 1; i++) {
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2;
+        context.quadraticCurveTo(p1.x, p1.y, midX, midY);
+      }
+      const last = points[points.length - 1];
+      context.lineTo(last.x, last.y);
+    } else {
+      context.moveTo(points[0].x, points[0].y);
+      context.lineTo(points[1].x, points[1].y);
+    }
+    context.stroke();
+  }
+}
+
+function redrawAll() {
+  const w = CANVAS_WIDTH, h = mainCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  inkCtx.clearRect(0, 0, w, h);
+  const page = state.pages[state.currentPage];
+  for (const stroke of page.strokes) {
+    drawStroke(ctx, stroke.points || stroke, stroke.size || state.penSize, stroke.color || state.penColor, stroke.type || 'pen');
+  }
+  if (state.currentStroke.length >= 2) {
+    drawStroke(ctx, state.currentStroke, state.penSize, state.penColor, state.penType);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  التفاعل مع Canvas (إحداثيات مصححة)
+// ═══════════════════════════════════════════════════════════════
+
+function startStroke(e) {
+  if (state.penType === 'none') return;
+  if (state.hasPointerEvents && e.pointerId !== undefined && state.activePointerId !== null) return;
+  if (state.hasPointerEvents && e.pointerId !== undefined) state.activePointerId = e.pointerId;
+
+  state.isDrawing = true;
+  const p = getPointerPos(e);
+  state.currentStroke = [p];
+  state.lastPos = p;
+  state.lastTime = Date.now();
+
+  const cursorX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+  const cursorY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
+  updatePenCursor(cursorX, cursorY);
+}
+
+function moveStroke(e) {
+  if (state.hasPointerEvents && e.pointerId !== undefined && e.pointerId !== state.activePointerId) return;
+
+  const cursorX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+  const cursorY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
+
+  if (!state.isDrawing) {
+    const rect = canvasScroll.getBoundingClientRect();
+    if (cursorX >= rect.left && cursorX <= rect.right && cursorY >= rect.top && cursorY <= rect.bottom) {
+      updatePenCursor(cursorX, cursorY);
+    } else {
+      hidePenCursor();
+    }
+    return;
+  }
+
+  e.preventDefault();
+  const p = getPointerPos(e);
+  
+  // منع تكدس النقاط عند التوقف المؤقت (يمنع تكون الكتل أو "Blobs")
+  const lastP = state.currentStroke[state.currentStroke.length - 1];
+  const dist = Math.sqrt((p.x - lastP.x)**2 + (p.y - lastP.y)**2);
+  if (dist < 2) return; // تجاهل الحركات الصغيرة جداً
+
+  state.currentStroke.push(p);
+
+  if (state.penType === 'pen') {
+    // تحديد سقف للوقت (50ms) لمنع حساب سرعة منخفضة جداً عند التوقف المؤقت
+    const dt = Math.min(Date.now() - state.lastTime, 50);
+    const velocity = dist / ((dt || 1) / 1000);
+    const pressureFactor = p.pressure || 0.5;
+    const velocityFactor = Math.max(0.6, Math.min(1.4, 1.0 - velocity * 0.005));
+    const dynamicSize = state.penSize * pressureFactor * velocityFactor;
+    
+    const pts = state.currentStroke;
+    if (pts.length >= 3) {
+      const p0 = pts[pts.length - 3];
+      const p1 = pts[pts.length - 2];
+      const p2 = pts[pts.length - 1];
+      
+      const mid1 = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
+      const mid2 = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+      
+      ctx.beginPath();
+      ctx.strokeStyle = state.penColor;
+      ctx.lineWidth = Math.max(0.5, dynamicSize);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.moveTo(mid1.x, mid1.y);
+      ctx.quadraticCurveTo(p1.x, p1.y, mid2.x, mid2.y);
+      ctx.stroke();
+    } else if (pts.length === 2) {
+      ctx.beginPath();
+      ctx.strokeStyle = state.penColor;
+      ctx.lineWidth = Math.max(0.5, dynamicSize);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.moveTo(pts[0].x, pts[0].y);
+      ctx.lineTo(pts[1].x, pts[1].y);
+      ctx.stroke();
+    }
+  } else {
+    redrawAll();
+  }
+
+  updatePenCursor(cursorX, cursorY);
+  state.lastPos = p;
+  state.lastTime = Date.now();
+}
+
+function endStroke(e) {
+  if (state.hasPointerEvents && e.pointerId !== undefined && e.pointerId !== state.activePointerId) return;
+  if (!state.isDrawing) return;
+  
+  state.isDrawing = false;
+  state.activePointerId = null;
+
+  if (state.currentStroke.length > 1) {
+    state.pages[state.currentPage].strokes.push({
+      points: [...state.currentStroke],
+      color: state.penColor,
+      size: state.penSize,
+      type: state.penType
+    });
+    state.pages[state.currentPage].redo = [];
+    updateUndoRedo();
+    updateStrokeCount();
+    redrawAll();
+    
+    const last = state.currentStroke[state.currentStroke.length - 1];
+    const rect = mainCanvas.getBoundingClientRect();
+    const screenX = (last.x - canvasScroll.scrollLeft) + rect.left;
+    const screenY = (last.y - canvasScroll.scrollTop) + rect.top;
+    spawnConfetti(screenX, screenY);
+    
+    // مكافأة صغيرة على كل رسمة ناجحة
+    if (state.currentStroke.length > 10) {
+      addStars(1);
+      vibrateDevice(20);
+    }
+  }
+  state.currentStroke = [];
+  state.lastPos = null;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  التراجع وإعادة الرسم
+// ═══════════════════════════════════════════════════════════════
+
+function undo() {
+  const page = state.pages[state.currentPage];
+  if (page.strokes.length === 0) return;
+  page.redo.push(page.strokes.pop());
+  redrawAll();
+  updateUndoRedo();
+  updateStrokeCount();
+}
+
+function redo() {
+  const page = state.pages[state.currentPage];
+  if (page.redo.length === 0) return;
+  page.strokes.push(page.redo.pop());
+  redrawAll();
+  updateUndoRedo();
+  updateStrokeCount();
+}
+
+function clearPage() {
+  const page = state.pages[state.currentPage];
+  page.strokes = [];
+  page.redo = [];
+  redrawAll();
+  updateUndoRedo();
+  updateStrokeCount();
+  showToast('تم مسح الصفحة 🧹');
+}
+
+function updateUndoRedo() {
+  const page = state.pages[state.currentPage];
+  document.getElementById('undoBtn').disabled = page.strokes.length === 0;
+  document.getElementById('redoBtn').disabled = page.redo.length === 0;
+}
+
+function updateStrokeCount() {
+  document.getElementById('strokeCount').textContent = state.pages[state.currentPage].strokes.length;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  إعادة الرسم التلقائي
+// ═══════════════════════════════════════════════════════════════
+
+let isRewriting = false, rewriteTimeout = null;
+
+function toggleRewrite() {
+  if (isRewriting) stopRewrite();
+  else startRewrite();
+}
+
+function startRewrite() {
+  const page = state.pages[state.currentPage];
+  if (page.strokes.length === 0) {
+    showToast('ارسم شيئاً أولاً يا بطل! 🎨');
+    return;
+  }
+  
+  isRewriting = true;
+  const btn = document.getElementById('rewriteBtn');
+  btn.classList.add('playing');
+  btn.innerHTML = '<span>⏸</span><span>إيقاف</span>';
+  
+  ctx.clearRect(0, 0, CANVAS_WIDTH, mainCanvas.height);
+  inkCtx.clearRect(0, 0, CANVAS_WIDTH, inkBleedCanvas.height);
+  
+  let strokeIndex = 0, pointIndex = 0;
+  
+  function animate() {
+    if (!isRewriting) return;
+    if (strokeIndex >= page.strokes.length) {
+      stopRewrite();
+      showToast('أحسنت! رسم رائع جداً 🌟');
+      spawnConfetti(200, window.innerHeight / 2);
+      return;
+    }
+    
+    const stroke = page.strokes[strokeIndex];
+    const points = stroke.points || stroke;
+    
+    if (pointIndex < points.length - 1) {
+      const p1 = points[pointIndex], p2 = points[pointIndex + 1];
+      if (stroke.type === 'quill') {
+        ctx.fillStyle = stroke.color || state.penColor;
+        drawCalligraphyStroke(ctx, [p1, p2], stroke.size || state.penSize, Math.PI / 4);
+      } else if (stroke.type === 'pencil') {
+        drawPencilStroke(ctx, [p1, p2], stroke.size || state.penSize, stroke.color || state.penColor);
+      } else {
+        ctx.beginPath();
+        ctx.strokeStyle = stroke.color || state.penColor;
+        ctx.lineWidth = stroke.size || state.penSize;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+      pointIndex++;
+    } else {
+      strokeIndex++;
+      pointIndex = 0;
+    }
+    
+    rewriteTimeout = setTimeout(() => requestAnimationFrame(animate), Math.max(1, 15 / state.speed));
+  }
+  animate();
+}
+
+function stopRewrite() {
+  isRewriting = false;
+  if (rewriteTimeout) { clearTimeout(rewriteTimeout); rewriteTimeout = null; }
+  const btn = document.getElementById('rewriteBtn');
+  btn.classList.remove('playing');
+  btn.innerHTML = '<span>▶</span><span>شاهد الرسم</span>';
+  redrawAll();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  دوال واجهة المستخدم
+// ═══════════════════════════════════════════════════════════════
+
+function toggleSubOptions(id) {
+  const el = document.getElementById(id + 'Sub');
+  if (!el) return;
+  const wasHidden = el.classList.contains('hidden');
+  document.querySelectorAll('.sub-options').forEach(s => s.classList.add('hidden'));
+  if (wasHidden) el.classList.remove('hidden');
+}
+
+function toggleSidebar(side) {
+  document.getElementById('sidebar' + (side === 'left' ? 'Left' : 'Right')).classList.toggle('collapsed');
+  setTimeout(resizeCanvasHeight, 300);
+}
+
+function toggleMobileSidebar(side) {
+  document.getElementById('sidebar' + (side === 'left' ? 'Left' : 'Right')).classList.toggle('collapsed');
+}
+
+function setPage(n, btn) {
+  state.currentPage = n;
+  document.querySelectorAll('#pageSelectSub .sub-opt-btn').forEach((b, i) => b.classList.toggle('active', i === n));
+  updatePageIndicator();
+  drawBg();
+  redrawAll();
+  updateUndoRedo();
+  updateStrokeCount();
+  if (state.traceMode) drawTraceGuide();
+  showToast('الصفحة ' + (n + 1) + ' 📄');
+}
+
+function updatePageIndicator() {
+  const ind = document.getElementById('pageIndicator');
+  ind.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'page-dot' + (i === state.currentPage ? ' active' : '');
+    dot.onclick = () => setPage(i, null);
+    ind.appendChild(dot);
+  }
+}
+
+function setPenSize(size, btn) {
+  state.penSize = size;
+  document.querySelectorAll('#penSizeSub .sub-opt-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function setPenType(type, btn) {
+  state.penType = type;
+  document.querySelectorAll('#penTypeSub .sub-opt-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  canvasScroll.classList.toggle('pen-none', type === 'none');
+}
+
+function setPageLines(style, btn) {
+  state.pages[state.currentPage].bg = style;
+  document.querySelectorAll('#pageLinesSub .sub-opt-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  drawBg();
+}
+
+function setPageColor(color, btn) {
+  state.pages[state.currentPage].color = color;
+  document.querySelectorAll('#pageColorSub .sub-opt-color').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  drawBg();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  اختيار الحرف — النسخة المصححة
+// ═══════════════════════════════════════════════════════════════
+
+function selectLetter(letter, btn) {
+  state.currentLetter = letter;
+  
+  document.querySelectorAll('#lettersSub .sub-opt-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  
+  updateInfoStrip();
+  clearPage();
+  
+  if (state.traceMode) {
+    trCtx.clearRect(0, 0, CANVAS_WIDTH, trCanvas.height);
+    drawTraceGuide();
+  }
+  
+  showToast('هيا نرسم حرف ' + letter.name + ' 🚀');
+  speakInstruction('هيا نرسم حرف ' + letter.name);
+  vibrateDevice(30);
+}
+
+function updateInfoStrip() {
+  const l = state.currentLetter;
+  document.getElementById('infoLetter').textContent = l.ar;
+  document.getElementById('infoName').textContent = l.name;
+  document.getElementById('infoTip').textContent = l.tip;
+
+  const baselineLabels = {
+    'above': { text: '↑ فوق السطر', cls: 'badge-gold' },
+    'below': { text: '↓ تحت السطر', cls: 'badge-teal' },
+    'on':    { text: '─ على السطر', cls: 'badge-teal' }
+  };
+  
+  const mainBl = l.baseline.isolated || l.baseline || 'above';
+  const bl = baselineLabels[mainBl] || baselineLabels['above'];
+  const badge = document.getElementById('baselineBadge');
+  badge.textContent = bl.text;
+  badge.className = 'badge ' + bl.cls;
+}
+
+function toggleTrace() {
+  state.traceMode = !state.traceMode;
+  document.getElementById('traceBtn').classList.toggle('active', state.traceMode);
+  document.getElementById('modeLabel').textContent = state.traceMode ? 'وضع التتبع 👁️' : 'كتابة حرة ✍️';
+  trCtx.clearRect(0, 0, CANVAS_WIDTH, trCanvas.height);
+  if (state.traceMode) drawTraceGuide();
+  showToast(state.traceMode ? 'تم تفعيل التتبع 👁️' : 'تم إيقاف التتبع');
+}
+
+function toggleLoop() {
+  state.loopMode = !state.loopMode;
+  document.getElementById('loopBtn').classList.toggle('active', state.loopMode);
+  showToast(state.loopMode ? 'تم تفعيل التكرار 🔄' : 'تم إيقاف التكرار');
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+}
+
+function showHelp() { document.getElementById('helpModal').classList.add('open'); }
+function closeHelp() { document.getElementById('helpModal').classList.remove('open'); }
+function showLineRules() { document.getElementById('rulesModal').classList.add('open'); }
+function closeLineRules() { document.getElementById('rulesModal').classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  حفظ الصورة — النسخة المصححة (تتبع أوضح)
+// ═══════════════════════════════════════════════════════════════
+
+function saveScreenshot() {
+  const page = state.pages[state.currentPage];
+  let minX = CANVAS_WIDTH, minY = mainCanvas.height, maxX = 0, maxY = 0, hasContent = false;
+  for (const stroke of page.strokes) {
+    for (const p of (stroke.points || stroke)) {
+      hasContent = true;
+      minX = Math.min(minX, p.x); minY = Math.min(minY, p.y);
+      maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
+    }
+  }
+  const padding = 50;
+  let cropX = 0, cropY = 0, cropW = CANVAS_WIDTH, cropH = mainCanvas.height;
+  if (hasContent) {
+    cropX = Math.max(0, minX - padding);
+    cropY = Math.max(0, minY - padding);
+    cropW = Math.min(CANVAS_WIDTH - cropX, maxX - minX + padding * 2);
+    cropH = Math.min(mainCanvas.height - cropY, maxY - minY + padding * 2);
+  }
+  const temp = document.createElement('canvas');
+  temp.width = cropW; temp.height = cropH;
+  const tctx = temp.getContext('2d');
+  
+  tctx.drawImage(bgCanvas, -cropX, -cropY);
+  
+  if (state.traceMode) {
+    tctx.save();
+    tctx.globalAlpha = 0.35;
+    tctx.drawImage(trCanvas, -cropX, -cropY);
+    tctx.restore();
+  }
+  
+  tctx.drawImage(inkBleedCanvas, -cropX, -cropY);
+  tctx.drawImage(mainCanvas, -cropX, -cropY);
+  
+  const link = document.createElement('a');
+  link.download = 'رسمتي-الرائعة.png';
+  link.href = temp.toDataURL();
+  link.click();
+  showToast('تم حفظ رسمتك الرائعة! 📸');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  التصيير والتهيئة
+// ═══════════════════════════════════════════════════════════════
+
+function renderLetters() {
+  const container = document.getElementById('lettersSub');
+  container.innerHTML = '';
+  LETTERS.forEach(l => {
+    const btn = document.createElement('button');
+    btn.className = 'sub-opt-btn' + (state.currentLetter.ar === l.ar ? ' active' : '');
+    btn.style.fontFamily = 'var(--font-display)';
+    btn.style.fontSize = '18px';
+    btn.textContent = l.ar;
+    btn.title = l.name;
+    btn.onclick = () => selectLetter(l, btn);
+    container.appendChild(btn);
+  });
+}
+
+function renderPenColors() {
+  const container = document.getElementById('penColorSub');
+  container.innerHTML = '';
+  COLORS.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'sub-opt-color' + (state.penColor === c ? ' active' : '');
+    btn.style.background = c;
+    btn.onclick = () => {
+      state.penColor = c;
+      document.querySelectorAll('.sub-opt-color').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    };
+    container.appendChild(btn);
+  });
+}
+
+function attachCanvasListeners() {
+  state.hasPointerEvents = window.PointerEvent !== undefined;
+  const events = state.hasPointerEvents 
+    ? [['pointerdown', startStroke], ['pointermove', moveStroke], ['pointerup', endStroke], ['pointercancel', endStroke]]
+    : [['mousedown', startStroke], ['mousemove', moveStroke], ['mouseup', endStroke], ['mouseleave', endStroke], ['touchstart', startStroke, {passive:false}], ['touchmove', moveStroke, {passive:false}], ['touchend', endStroke]];
+  
+  events.forEach(([evt, fn, opts]) => mainCanvas.addEventListener(evt, fn, opts || {}));
+}
+
+function handleKeyboard(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveScreenshot(); }
+  if (e.key === 'Delete') { e.preventDefault(); clearPage(); }
+  if (e.key === 'ArrowRight') { 
+    e.preventDefault(); 
+    const idx = LETTERS.findIndex(l => l.ar === state.currentLetter.ar);
+    selectLetter(LETTERS[(idx + 1) % LETTERS.length], null); 
+    renderLetters(); 
+  }
+  if (e.key === 'ArrowLeft') { 
+    e.preventDefault(); 
+    const idx = LETTERS.findIndex(l => l.ar === state.currentLetter.ar);
+    selectLetter(LETTERS[(idx - 1 + LETTERS.length) % LETTERS.length], null); 
+    renderLetters(); 
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebarLeft').classList.add('collapsed');
+    document.getElementById('sidebarRight').classList.add('collapsed');
+  }
+  
+  // تهيئة الميزات الجديدة
+  updateStarDisplay();
+  if (state.isLeftHanded) {
+    document.body.classList.add('left-handed');
+    const label = document.getElementById('handedLabel');
+    if (label) label.textContent = 'وضع الأعسر';
+  }
+  
+  resizeCanvasHeight();
+  renderLetters();
+  renderPenColors();
+  updateInfoStrip();
+  updatePageIndicator();
+  updateUndoRedo();
+  updateStrokeCount();
+  drawBg();
+  attachCanvasListeners();
+  document.addEventListener('keydown', handleKeyboard);
+
+  // zoom يؤثر فقط على حجم الخط في التتبع
+  document.getElementById('zoomSlider').addEventListener('input', e => {
+    state.zoom = parseFloat(e.target.value);
+    document.getElementById('zoomValue').textContent = Math.round(state.zoom * 100) + '%';
+    if (state.traceMode) drawTraceGuide();
+  });
+
+  document.getElementById('speedSlider').addEventListener('input', e => {
+    state.speed = parseFloat(e.target.value);
+    document.getElementById('speedValue').textContent = state.speed + 'x';
+  });
+
+  window.addEventListener('resize', resizeCanvasHeight);
+  canvasScroll.addEventListener('mouseleave', hidePenCursor);
+});
+
+// ═══════════════════════════════════════════════════════════════
+//  دالة بدء التطبيق (إخفاء شاشة الاستقبال)
+// ═══════════════════════════════════════════════════════════════
+function startApp() {
+  const landing = document.getElementById('landingPage');
+  landing.classList.add('hidden');
+  setTimeout(() => {
+    landing.style.display = 'none';
+  }, 600);
+  updateStarDisplay();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  الميزات الجديدة المتقدمة
+// ═══════════════════════════════════════════════════════════════
+
+// 1. نظام النجوم والتحفيز
+function addStars(amount) {
+  state.totalStars += amount;
+  localStorage.setItem('khattatStars', state.totalStars.toString());
+  updateStarDisplay();
+  vibrateDevice(50);
+}
+
+function updateStarDisplay() {
+  const starEl = document.getElementById('totalStars');
+  if (starEl) {
+    starEl.textContent = state.totalStars;
+    starEl.parentElement.style.animation = 'none';
+    setTimeout(() => starEl.parentElement.style.animation = 'pulseStar 2s infinite', 10);
+  }
+}
+
+// 2. الاهتزاز (Haptic Feedback)
+function vibrateDevice(ms = 50) {
+  if ('vibrate' in navigator) {
+    navigator.vibrate(ms);
+  }
+}
+
+// 3. التوجيه الصوتي (Text-to-Speech)
+function speakInstruction(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel(); // إيقاف أي كلام سابق
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'ar-SA';
+    utterance.rate = 0.9;
+    utterance.pitch = 1.1;
+    window.speechSynthesis.speak(utterance);
+  }
+}
+
+// 4. وضع الأعسر
+function toggleLeftHanded() {
+  state.isLeftHanded = !state.isLeftHanded;
+  document.body.classList.toggle('left-handed', state.isLeftHanded);
+  const label = document.getElementById('handedLabel');
+  if (label) label.textContent = state.isLeftHanded ? 'وضع الأعسر' : 'وضع اليمين';
+  showToast(state.isLeftHanded ? 'تم تفعيل وضع الأعسر 🖐️' : 'تم العودة لوضع اليمين');
+  vibrateDevice(30);
+}
+
+// 5. الثيمات
+function setTheme(theme, btn) {
+  state.currentTheme = theme;
+  document.body.className = document.body.className.replace(/theme-\w+/g, '').trim();
+  if (theme !== 'default') {
+    document.body.classList.add(`theme-${theme}`);
+  }
+  // تحديث الأزرار النشطة
+  document.querySelectorAll('#themeSub .sub-opt-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  
+  // إعادة رسم الخلفية
+  drawBg();
+  vibrateDevice(30);
+}
+
+// 6. وضع الأستاذ (مولد الكلمات)
+function showTeacherMode() {
+  document.getElementById('teacherModal').classList.add('open');
+  setTimeout(() => document.getElementById('customWordInput').focus(), 300);
+}
+
+function closeTeacherMode() {
+  document.getElementById('teacherModal').classList.remove('open');
+  document.getElementById('customWordInput').value = '';
+}
+
+function generateCustomWord() {
+  const word = document.getElementById('customWordInput').value.trim();
+  if (!word) {
+    showToast('الرجاء كتابة كلمة أولاً ✍️');
+    return;
+  }
+  
+  closeTeacherMode();
+  clearPage();
+  
+  // إعداد الصفحة لوضع الكلمة
+  state.pages[state.currentPage].bg = 'tram';
+  drawBg();
+  
+  // رسم الكلمة على اللوحة
+  trCtx.clearRect(0, 0, CANVAS_WIDTH, trCanvas.height);
+  trCtx.save();
+  trCtx.font = 'bold 120px "Amiri", serif';
+  trCtx.textAlign = 'center';
+  trCtx.textBaseline = 'alphabetic';
+  trCtx.fillStyle = 'rgba(78, 205, 196, 0.2)'; // لون شفاف للتتبع
+  
+  // حساب الموقع (سطر واحد في المنتصف)
+  const baselineY = 150; 
+  const startX = CANVAS_WIDTH - 200;
+  
+  // رسم الكلمة (المتصفح يتعامل مع الربط العربي تلقائياً)
+  trCtx.fillText(word, startX, baselineY);
+  
+  // إضافة خطوط إرشادية بسيطة
+  trCtx.globalAlpha = 0.3;
+  trCtx.strokeStyle = '#FF6B6B';
+  trCtx.lineWidth = 2;
+  trCtx.beginPath();
+  trCtx.moveTo(0, baselineY);
+  trCtx.lineTo(CANVAS_WIDTH, baselineY);
+  trCtx.stroke();
+  
+  trCtx.restore();
+  state.traceMode = true;
+  document.getElementById('traceBtn').classList.add('active');
+  document.getElementById('modeLabel').textContent = 'تتبع كلمة مخصصة 👁️';
+  
+  showToast(`تم إنشاء ورقة تدريب لكلمة: ${word} 🌟`);
+  speakInstruction(`هيا نتدرب على كتابة كلمة ${word}`);
+  addStars(5); // مكافأة على استخدام الميزة
+}
+
+// 7. التقييم الذاتي والحفظ المتقدم
+let currentAssessmentRating = 0;
+
+function saveScreenshotWithAssessment() {
+  // أولاً نحفظ الصورة كما في الدالة الأصلية
+  saveScreenshot();
+  // ثم نفتح نافذة التقييم
+  setTimeout(() => {
+    document.getElementById('assessmentModal').classList.add('open');
+    currentAssessmentRating = 0;
+    document.querySelectorAll('.assessment-star').forEach(star => star.classList.remove('active'));
+  }, 500);
+}
+
+function rateAssessment(rating) {
+  currentAssessmentRating = rating;
+  const stars = document.querySelectorAll('.assessment-star');
+  stars.forEach((star, index) => {
+    if (index < rating) {
+      star.classList.add('active');
+    } else {
+      star.classList.remove('active');
+    }
+  });
+  vibrateDevice(30);
+}
+
+function closeAssessment() {
+  document.getElementById('assessmentModal').classList.remove('open');
+  if (currentAssessmentRating > 0) {
+    addStars(currentAssessmentRating * 2); // مكافأة مضاعفة للتقييم
+    const messages = [
+      'بداية رائعة، واصل التقدم! 💪',
+      'جيد جداً، أنت تتحسن بسرعة! 🌟',
+      'ممتاز! رسمك دقيق وجميل جداً 🎨',
+      'رائع! أنت خطاط صغير حقيقي 👑',
+      'إبداع لا مثيل له! نجمة ذهبية بجدارة 🏆'
+    ];
+    showToast(messages[currentAssessmentRating - 1]);
+    speakInstruction(messages[currentAssessmentRating - 1]);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  وضع التعلم: مراحل كتابة الحرف
+// ═══════════════════════════════════════════════════════════════
+function getLetterSteps(name) {
+  const stepsDB = {
+    'الألف': ['ابدأ من أعلى السطر الأحمر.', 'ارسم خطاً مستقيماً عمودياً نحو الأسفل حتى تصل إلى السطر.'],
+    'الباء': ['ابدأ من اليمين على السطر الأحمر.', 'ارسم خطاً أفقياً مستقيماً باتجاه اليسار.', 'ضع نقطة واحدة تحت الخط في المنتصف.'],
+    'التاء': ['ابدأ من اليمين على السطر الأحمر.', 'ارسم خطاً أفقياً مستقيماً باتجاه اليسار.', 'ضع نقطتين فوق الخط في المنتصف.'],
+    'الثاء': ['ابدأ من اليمين على السطر الأحمر.', 'ارسم خطاً أفقياً مستقيماً باتجاه اليسار.', 'ضع ثلاث نقاط فوق الخط بشكل مثلث.'],
+    'الجيم': ['ابدأ من اليمين، ارسم قوساً صغيراً.', 'أكمل الدائرة الناقصة تحت السطر الأحمر.', 'ضع نقطة واحدة داخل البطن.'],
+    'الحاء': ['ابدأ من اليمين، ارسم قوساً صغيراً.', 'أكمل الدائرة الناقصة تحت السطر الأحمر (بدون نقطة).'],
+    'الخاء': ['ابدأ من اليمين، ارسم قوساً صغيراً.', 'أكمل الدائرة الناقصة تحت السطر الأحمر.', 'ضع نقطة واحدة فوق الحرف.'],
+    'الدال': ['ابدأ من السطر الأحمر، ارسم خطاً عمودياً قصيراً.', 'ارسم قوساً من أعلى الخط إلى اليسار حتى السطر.'],
+    'الذال': ['ارسم شكل الدال.', 'ضع نقطة واحدة فوق القوس.'],
+    'الراء': ['ابدأ من السطر الأحمر، ارسم قوساً هابطاً بسلاسة إلى اليسار.'],
+    'الزاي': ['ارسم شكل الراء.', 'ضع نقطة واحدة فوق القوس.'],
+    'السين': ['ابدأ من اليمين، ارسم سناً صغيراً.', 'ارسم السن الثاني في الوسط.', 'ارسم السن الثالث واتصل بالحرف التالي.'],
+    'الشين': ['ارسم أسنان السين الثلاثة.', 'ضع ثلاث نقاط فوق الأسنان بشكل مثلث.'],
+    'الصاد': ['ابدأ من اليمين، ارسم قوساً كبيراً (بيضة).', 'أغلق القوس وارسم عروة صغيرة في الأعلى.'],
+    'الضاد': ['ارسم شكل الصاد.', 'ضع نقطة واحدة فوق العروة.'],
+    'الطاء': ['ارسم دائرة صغيرة (طاسة).', 'ارسم خطاً عمودياً ينزل من أعلى الدائرة.'],
+    'الظاء': ['ارسم شكل الطاء.', 'ضع نقطة واحدة فوق الطاسة.'],
+    'العين': ['ابدأ من اليمين، ارسم قوساً صغيراً.', 'ارسم قوساً أكبر تحته يتجه لليسار.'],
+    'الغين': ['ارسم شكل العين.', 'ضع نقطة واحدة فوق الحرف.'],
+    'الفاء': ['ارسم دائرة صغيرة.', 'ارسم خطاً هابطاً من اليسار.', 'ضع نقطة واحدة فوق الدائرة.'],
+    'القاف': ['ارسم شكل الفاء.', 'ضع نقطتين فوق الدائرة.'],
+    'الكاف': ['ابدأ من اليمين، ارسم خطاً مائلاً للأسفل.', 'ارسم خطاً أفقياً لليسار (ذراع).', 'ارسم وصلة متعرجة للأسفل.'],
+    'اللام': ['ابدأ من الأعلى، ارسم خطاً مائلاً لليسار.', 'ارسم خطاً أفقياً في الأسفل باتجاه اليمين.'],
+    'الميم': ['ارسم دائرة صغيرة مغلقة.', 'ارسم ذيلاً هابطاً من أسفل الدائرة.'],
+    'النون': ['ارسم قوساً هابطاً تحت السطر.', 'ضع نقطة واحدة فوق القوس.'],
+    'الهاء': ['ارسم دائرة صغيرة.', 'ارسم خطاً أفقياً صغيراً في الأعلى أو الأسفل حسب الموقع.'],
+    'الواو': ['ابدأ من السطر، ارسم رأساً دائرياً صغيراً.', 'ارسم ذيلاً منحنياً هابطاً لليسار.'],
+    'الياء': ['ارسم قوساً هابطاً تحت السطر (مثل النون).', 'ضع نقطتين تحت القوس.']
+  };
+  return stepsDB[name] || ['تابع الشكل الظاهر وحاول تقليده بدقة.', 'انتبه لموضع الحرف بالنسبة للسطر الأحمر.'];
+}
+
+function showLearnMode() {
+  const letter = state.currentLetter;
+  document.getElementById('learnLetterDisplay').textContent = letter.ar;
+  document.getElementById('learnLetterName').textContent = letter.name;
+  
+  const stepsContainer = document.getElementById('learnSteps');
+  stepsContainer.innerHTML = '';
+  const steps = getLetterSteps(letter.name);
+  steps.forEach((step, index) => {
+    stepsContainer.innerHTML += `
+      <div class="learn-step">
+        <span class="step-number">${index + 1}</span>
+        <span class="step-text">${step}</span>
+      </div>
+    `;
+  });
+  
+  document.getElementById('learnModal').classList.add('open');
+  speakInstruction('طريقة كتابة حرف ' + letter.name);
+}
+
+function closeLearnMode() {
+  document.getElementById('learnModal').classList.remove('open');
+}
+
+function closeLearnModeAndTrace() {
+  closeLearnMode();
+  if (!state.traceMode) {
+    toggleTrace();
+  }
+  showToast('هيا نتتبع حرف ' + state.currentLetter.name + ' 🚀');
+  speakInstruction('هيا نتتبع حرف ' + state.currentLetter.name);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  تسجيل عامل الخدمة (PWA - للعمل بدون إنترنت)
+// ═══════════════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => {
+      console.log('Service Worker registration failed:', err);
+    });
+  });
+}
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"75124c326cb447fe934cde04713ae013","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
