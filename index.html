@@ -126,11 +126,15 @@
     .canvas-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; background: transparent; }
     .canvas-scroll { 
       flex: 1; overflow: auto; position: relative; 
-      touch-action: pan-x pan-y; 
+      touch-action: none;
       border-radius: var(--radius);
       margin: 10px;
       box-shadow: var(--shadow-md);
       border: 4px solid #fff;
+    }
+    .canvas-scroll canvas {
+      touch-action: none;
+      -webkit-touch-callout: none;
     }
     .canvas-scroll::-webkit-scrollbar { height: 10px; width: 10px; }
     .canvas-scroll::-webkit-scrollbar-track { background: var(--bg); border-radius: 5px; }
@@ -1469,7 +1473,8 @@ function spawnConfetti(x, y) {
  */
 function getPointerPos(e) {
   const rect = mainCanvas.getBoundingClientRect();
-  const scroll = canvasScroll;
+  const scaleX = mainCanvas.width / rect.width;
+  const scaleY = mainCanvas.height / rect.height;
   let clientX, clientY, pressure = 0.5;
 
   if (e.touches && e.touches.length > 0) {
@@ -1489,8 +1494,8 @@ function getPointerPos(e) {
   // إزالة القسمة على zoom — نستخدم إحداثيات Canvas المباشرة
   // zoom يؤثر فقط على حجم الخط وليس على الإحداثيات
   return {
-    x: (clientX - rect.left) + scroll.scrollLeft,
-    y: (clientY - rect.top) + scroll.scrollTop,
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top) * scaleY,
     pressure: pressure
   };
 }
@@ -1622,8 +1627,18 @@ function redrawAll() {
 
 function startStroke(e) {
   if (state.penType === 'none') return;
-  if (state.hasPointerEvents && e.pointerId !== undefined && state.activePointerId !== null) return;
-  if (state.hasPointerEvents && e.pointerId !== undefined) state.activePointerId = e.pointerId;
+  
+  // تحديد المؤشر النشط (للمنصات التي تدعم Pointer Events)
+  if (state.hasPointerEvents && e.pointerId !== undefined) {
+    // إذا كان هناك مؤشر نشط آخر غير هذا، تجاهل
+    if (state.activePointerId !== null && state.activePointerId !== e.pointerId) return;
+    state.activePointerId = e.pointerId;
+    // الاستحواذ على المؤشر لضمان استمرار استقبال الأحداث
+    try { mainCanvas.setPointerCapture(e.pointerId); } catch(_) {}
+  }
+  
+  // منع السلوك الافتراضي (scroll, zoom)
+  e.preventDefault();
 
   state.isDrawing = true;
   const p = getPointerPos(e);
@@ -1637,6 +1652,7 @@ function startStroke(e) {
 }
 
 function moveStroke(e) {
+  // تجاهل الأحداث من مؤشرات أخرى غير النشطة
   if (state.hasPointerEvents && e.pointerId !== undefined && e.pointerId !== state.activePointerId) return;
 
   const cursorX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
@@ -1652,6 +1668,7 @@ function moveStroke(e) {
     return;
   }
 
+  // منع السلوك الافتراضي (scroll, zoom)
   e.preventDefault();
   const p = getPointerPos(e);
   
@@ -1711,6 +1728,11 @@ function endStroke(e) {
   if (!state.isDrawing) return;
   
   state.isDrawing = false;
+  
+  // إطلاق المؤشر المُستحوذ عليه
+  if (state.hasPointerEvents && e.pointerId !== undefined) {
+    try { mainCanvas.releasePointerCapture(e.pointerId); } catch(_) {}
+  }
   state.activePointerId = null;
 
   if (state.currentStroke.length > 1) {
@@ -2087,11 +2109,32 @@ function renderPenColors() {
 
 function attachCanvasListeners() {
   state.hasPointerEvents = window.PointerEvent !== undefined;
-  const events = state.hasPointerEvents 
-    ? [['pointerdown', startStroke], ['pointermove', moveStroke], ['pointerup', endStroke], ['pointercancel', endStroke]]
-    : [['mousedown', startStroke], ['mousemove', moveStroke], ['mouseup', endStroke], ['mouseleave', endStroke], ['touchstart', startStroke, {passive:false}], ['touchmove', moveStroke, {passive:false}], ['touchend', endStroke]];
   
-  events.forEach(([evt, fn, opts]) => mainCanvas.addEventListener(evt, fn, opts || {}));
+  if (state.hasPointerEvents) {
+    // استخدام Pointer Events (الأفضل للكتابة بالقلم)
+    // passive: false يسمح بمنع السلوك الافتراضي (scroll/zoom)
+    mainCanvas.addEventListener('pointerdown', startStroke, { passive: false });
+    mainCanvas.addEventListener('pointermove', moveStroke, { passive: false });
+    mainCanvas.addEventListener('pointerup', endStroke, { passive: false });
+    mainCanvas.addEventListener('pointercancel', endStroke, { passive: false });
+    
+    // منع السلوك الافتراضي على container أيضاً
+    canvasScroll.addEventListener('touchstart', function(e) { e.preventDefault(); }, { passive: false });
+    canvasScroll.addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
+  } else {
+    // Fallback للأجهزة القديمة
+    mainCanvas.addEventListener('mousedown', startStroke);
+    mainCanvas.addEventListener('mousemove', moveStroke);
+    mainCanvas.addEventListener('mouseup', endStroke);
+    mainCanvas.addEventListener('mouseleave', endStroke);
+    mainCanvas.addEventListener('touchstart', startStroke, { passive: false });
+    mainCanvas.addEventListener('touchmove', moveStroke, { passive: false });
+    mainCanvas.addEventListener('touchend', endStroke);
+  }
+  
+  // منع التكبير بالإصبعين على area الكتابة بالكامل
+  canvasScroll.addEventListener('gesturestart', function(e) { e.preventDefault(); }, { passive: false });
+  canvasScroll.addEventListener('gesturechange', function(e) { e.preventDefault(); }, { passive: false });
 }
 
 function handleKeyboard(e) {
@@ -2416,6 +2459,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"75124c326cb447fe934cde04713ae013","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"75124c326cb447fe934cde04713ae013","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
